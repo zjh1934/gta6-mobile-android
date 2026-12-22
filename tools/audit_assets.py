@@ -48,7 +48,8 @@ for f, var, meshes, skinned, morphs, anims in SPECS:
     try:
         g, b = glb_of(f, var)
         # r102 合规拆 mesh：4 mesh 各 1 primitive，只有 body 带 34 个 morph，不做 meshes[0] 假设
-        per = sorted(len(m.get('targets', [])) for m in g['meshes'])
+        # glTF 2.0：morph targets 在 meshes[].primitives[].targets，不在 meshes[] 上
+        per = sorted(sum(len(p.get('targets', [])) for p in m.get('primitives', [])) for m in g['meshes'])
         n_morph = max(per) if per else 0
         ok = (len(g['meshes']) == meshes and ('skins' in g) == skinned and
               len(g.get('animations', [])) == anims and n_morph == morphs and
