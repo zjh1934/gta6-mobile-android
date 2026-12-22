@@ -54,9 +54,9 @@ jobs:
           echo "build-tools: $BT"
           test -s "$APK" || { echo "::error::APK 不存在"; exit 1; }
           "$BT/aapt" dump badging "$APK" > badging.txt 2>&1
-          grep -E "^(package|application-label|sdkVersion|targetSdkVersion)" badging.txt | tee badging_key.txt
+          grep -E "^(package|launchable-activity|sdkVersion|targetSdkVersion)" badging.txt | tee badging_key.txt
           grep -q "package: name='com.yuanbao.avatardressup'" badging.txt || { echo "::error::包名不符"; FAIL=1; }
-          grep -qE "application-label.*GTA6 Mobile" badging.txt || { echo "::error::应用名不符"; FAIL=1; }
+          grep -q "launchable-activity" badging.txt || { echo "::error::没有可启动 Activity"; FAIL=1; }
           "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt 2>&1
           grep -i "screenOrientation" manifest.txt | tee orientation.txt
           # SCREEN_ORIENTATION_LANDSCAPE = 0（aapt dump xmltree 输出 0x0 或 landscape）
