@@ -47,11 +47,14 @@ SPECS = [
 for f, var, meshes, skinned, morphs, anims in SPECS:
     try:
         g, b = glb_of(f, var)
-        n_morph = len(g['meshes'][0].get('targets', [])) if g['meshes'] else 0
+        # r102 合规拆 mesh：4 mesh 各 1 primitive，只有 body 带 34 个 morph，不做 meshes[0] 假设
+        per = sorted(len(m.get('targets', [])) for m in g['meshes'])
+        n_morph = max(per) if per else 0
         ok = (len(g['meshes']) == meshes and ('skins' in g) == skinned and
-              len(g.get('animations', [])) == anims and n_morph == morphs)
+              len(g.get('animations', [])) == anims and n_morph == morphs and
+              (f != 'model.js' or per == [0, 0, 0, 34]))
         t('A05 GLB 规格 %s' % f, ok,
-          'meshes=%d skin=%s morph=%d anims=%d %dB' % (len(g['meshes']), 'skins' in g, n_morph,
+          'meshes=%d skin=%s morph=%s anims=%d %dB' % (len(g['meshes']), 'skins' in g, per,
                                                        len(g.get('animations', [])), len(b)))
     except Exception as e:
         fails.append(str(e)); t('A05 GLB 规格 %s' % f, False, str(e))
