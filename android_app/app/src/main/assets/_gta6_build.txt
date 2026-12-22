@@ -1,9 +1,9 @@
 package=com.yuanbao.avatardressup
-version=0.1.0-gta6-r147
+version=0.1.0-gta6-r148
 orientation=landscape
 asset=r102 asian female assembly + vehicle_sedan_yup + CesiumMan + 3 GLB + SkeletonUtils
 engine=unknown (WebView interactive preview, not Godot runtime)
 contracts=r103 FSM, r108 morph bridge, r111 blink, r105 camera, r68, r147 save/gameflow chunks, r76 quality, r92 wardrobe, r91 appearance, r90 missions
 redundancy=OrbitControls.js removed (unused)
 features=wardrobe + coins + enemy FSM + skeletal anim + combat feedback + camera smooth (r145)
-build=r147 CI standard AGP (aapt2/d8/apksigner), not hand-made APK
+build=r148 CI standard AGP, real-device screenshot driven (fullscreen/lighting/ready gate)

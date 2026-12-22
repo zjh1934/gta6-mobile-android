@@ -1,15 +1,18 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1">
 <style>html,body{margin:0;background:#0b1120;color:#dce6f5;font-family:monospace;overflow:hidden;touch-action:none}
-canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-height:1.55;text-shadow:0 1px 3px #000;z-index:9;pointer-events:none}
+canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-height:1.55;text-shadow:0 1px 3px #000;z-index:9;pointer-events:none;
+ background:#0b1120b0;padding:4px 8px;border-radius:6px;max-width:78vw}
 #hud b{color:#7fd4ff}#hud .v{color:#a8e6a3}#hud .w{color:#ffc98a}
-#btns{position:fixed;right:10px;bottom:12px;z-index:10}#btns button{font:13px monospace;padding:9px 12px;margin-left:5px;
+#btns{position:fixed;right:10px;bottom:12px;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;
+ max-width:calc(100vw - 24px)}#btns button{font:12px monospace;padding:7px 9px;margin-left:4px;margin-top:4px;
  background:#1b2b45;color:#dce6f5;border:1px solid #4a6a95;border-radius:6px}
 #stick{position:fixed;border:2px solid #7fd4ff;border-radius:50%;width:110px;height:110px;z-index:8;display:none;pointer-events:none;opacity:.55}
 #knob{position:absolute;width:44px;height:44px;border-radius:50%;background:#7fd4ff;left:33px;top:33px;opacity:.8}
 #info{position:fixed;left:10px;bottom:10px;max-height:46%;overflow:auto;font-size:11px;color:#8fa8c8;z-index:9;display:none;
  background:#0b1120dd;padding:6px 9px;border:1px solid #334a6a;white-space:pre-line}
-#err{position:fixed;bottom:10px;left:10px;font-size:12px;color:#ffb4a2;z-index:11}
+#err{position:fixed;bottom:76px;left:10px;font-size:12px;color:#ffb4a2;z-index:11;
+ background:#0b1120c0;padding:2px 6px;border-radius:4px}
 #ward{position:fixed;left:10px;top:96px;font-size:12px;color:#dce6f5;z-index:10;display:none;
  background:#0b1120dd;padding:8px 10px;border:1px solid #4a6a95;line-height:2}
 #ward button{font:12px monospace;padding:5px 9px;margin-right:5px;background:#1b2b45;color:#dce6f5;border:1px solid #4a6a95;border-radius:5px}
@@ -29,7 +32,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
 #over button,#pause button{font:14px monospace;padding:8px 18px;margin:6px;background:#1b2b45;
  color:#dce6f5;border:1px solid #4a6a95;border-radius:6px}
 #save{color:#ffc98a}</style></head><body>
-<div id="hud"><b>GTA6 Mobile</b> r147 · 横屏街区 / 存档与游戏流程<br>
+<div id="hud"><b>GTA6 Mobile</b> r148 · 横屏街区 / 真机全屏修正<br>
 状态 <span class="v" id="st">载入中</span> · 动画 <span class="v" id="clip">-</span> · FPS <span class="v" id="fps">-</span> / <span class="v" id="tfps">30</span><br>
 分区 <span class="v" id="chunk">-</span> / <span class="v" id="nchunk">25</span> · 载具 <span class="v" id="cars">-</span> · 档位 <span class="v" id="tier">MEDIUM</span><br>
 任务 <span class="v" id="mission">-</span> · 步骤 <span class="v" id="step">0/3</span> · 分数 <span class="v" id="score">0</span> · 眨眼 <span class="v" id="blink">off</span><br>
@@ -48,7 +51,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
 <button id="w_hair">HAIR</button><button id="d_hair">DYE HAIR</button><br>
 <span id="wardlog">染一次 10 金币；拾 1 枚 +5</span></div>
 <div id="login"><div class="box"><h1>GTA6 MOBILE</h1><div class="sub">r147 · 横屏街区 / 存档与游戏流程</div>
-<div class="line">包名 com.yuanbao.avatardressup · 版本 0.1.0-gta6-r147</div>
+<div class="line">包名 com.yuanbao.avatardressup · 版本 0.1.0-gta6-r148</div>
 <div class="line">r102 亚洲女性装配体 · 25 分区街区 · 载具 · 衣橱 · 金币 · 敌人动画 FSM</div>
 <div class="line">本地存档 · 暂停/结算 · 重开保留进度</div>
 <div class="line">左半屏摇杆移动 / 右半屏拖动转视角 / 按钮层操作</div>
@@ -60,10 +63,10 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
 <button id="bresume">RESUME</button></div></div>
 <div id="fx"></div><div id="phpbar"><div id="phpfill"></div></div><div id="err"></div>
 <script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script>
-<script src="morph_names.js"></script><script src="save_data.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script><script src="combat_data.js"></script><script src="fx_data.js"></script>
+<script src="morph_names.js"></script><script src="save_data.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script><script src="combat_data.js"></script><script src="combat_sys.js"></script><script src="fx_data.js"></script>
 <script src="model.js"></script><script src="vehicle.js"></script><script src="enemy.js"></script><script>
 (function(){
- var W=window.WORLD,WD=window.WARDROBE,CD=window.COMBAT,FX=window.FX,SAVE=window.GTA6_SAVE;
+ var W=window.WORLD,WD=window.WARDROBE,CD=window.COMBAT,FX=window.FX,SAVE=window.GTA6_SAVE,CS=window.GTA6_COMBAT_SYS;
  // r103 FSM / r90-r111 眨眼与上限 / r105 相机 / r68 世界契约 / r76 画质档
  var FSM={ANIM_BLEND:0.18,WALK_ENTER:0.12,WALK_EXIT:0.1,RUN_ENTER:0.75,RUN_EXIT:0.62};
  var BLINK={BASE:5.0,JITTER:2.0,CLOSE:0.10,OPEN:0.15,CAP:0.35,INDEX:16};
@@ -79,8 +82,8 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   var cam=new THREE.PerspectiveCamera(FOV,innerWidth/innerHeight,0.01,600);
   var r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
   r.setSize(innerWidth,innerHeight);r.outputEncoding=THREE.sRGBEncoding;document.body.appendChild(r.domElement);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x223355,1.5));
-  var dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(4,8,5);sc.add(dl);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x223355,0.75));
+  var dl=new THREE.DirectionalLight(0xffffff,0.85);dl.position.set(4,8,5);sc.add(dl);
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(W.world_size_m,W.world_size_m),
      new THREE.MeshStandardMaterial({color:0x1c2b40,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-0.01;sc.add(ground);
@@ -124,7 +127,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
  var playerHp=CD.player_hp,cover=false,bag=0,enemies=[],enemyClip=null,combatLog='',started=false,hits=0;
  var camPos=new THREE.Vector3(0,FX.camera.height_m,FX.camera.distance_m),popups=[];
  // r147 存档 / 游戏流程：localStorage 已由 MainActivity.setDomStorageEnabled(true) 开启
- var SAVE_PERIOD=2.0,paused=false,saveT=0,saveState=SAVE.defaults(),saveCount=0;
+ var SAVE_PERIOD=2.0,paused=false,saveT=0,saveState=SAVE.defaults(),saveCount=0,ready=false,cs=CS.defaults();
  var SLOT_KEYS=['upper','lower','hair'],slotOn={upper:true,lower:true,hair:true},dyeIdx={upper:0,lower:0,hair:0};
   var clock=new THREE.Clock(),frames=0,fpsT=0,fps=0,chunkT=0;
   // ---- r147 存档：读档经 SAVE.sanitize 限幅，写档同样经它；坏档一律降级为 defaults ----
@@ -219,6 +222,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   function setState(s){lstate=s;$('st').textContent=s}
   function clipOf(s){return s==='RUN'?'Run':(s==='WALK'?'Walk':'Idle')}
   function play(name,oneshot){
+   if(!ready)return;  // r148：GLB 异步解析期间静默，不在屏幕上刷「缺动画」
    if(!actions[name]){log('缺动画 '+name);return}
    if(cur===name&&!oneshot)return;
    var n=actions[name];n.reset().setEffectiveWeight(1).play();
@@ -244,10 +248,12 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    actor=g.scene;sc.add(actor);findBody(actor);
    mixer=new THREE.AnimationMixer(actor);
    g.animations.forEach(function(c){actions[c.name]=mixer.clipAction(c)});
+   ready=true;  // r148：actions 已就绪，此后 play/loop 才允许推进动画
    play('Idle',false);$('st').textContent='IDLE';
    $('chunk').textContent=activeChunks(actor.position.x,actor.position.z);
    initWardrobe();
    applySaveToWorld();
+   console.log('R148_MODEL_READY clips='+Object.keys(actions).length+' lights=0.75/0.85');
   });
   parseB64('ENEMY_B64',function(g){
    window.enemyScene=g.scene;enemyClip=g.animations[0]||null;initEnemies();
@@ -271,7 +277,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
      ' enemies='+CD.enemy_count+' fsm='+CD.fsm_states.join('/')+' missions='+W.missions.length+' hp='+CD.player_hp+' bag=0'+
      ' mixers='+enemies.filter(function(e){return e.mixer}).length+' skeletonutils=yes camera_smooth='+FX.camera.smooth+' hits=0'+
      ' draw_calls_est='+(4+n*8+BLDG*4+WD.coin_count+CD.enemy_count*2)+' tri_est='+(W.max_active_chunks*BLDG*12+53512+CD.enemy_count*4672));
-   console.log('R147_READY save_key='+SAVE.KEY+' auto_period='+SAVE_PERIOD+' ui=over/pause/save');
+   console.log('R148_READY save_key='+SAVE.KEY+' auto_period='+SAVE_PERIOD+' ui=over/pause/save combat_sys=yes');
    log('');
   });
   // r143 金币系统：共享几何/材质、确定性 12 个坐标（对应《小猪奇奇》1.3.2 / 7.1.2 金币逻辑最终版）
@@ -358,7 +364,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
     var mixer=enemyClip?new THREE.AnimationMixer(o):null;
     var act=mixer?mixer.clipAction(enemyClip):null;
     if(act)act.setLoop(THREE.LoopRepeat,Infinity).play();
-    enemies.push({root:o,state:'PATROL',hp:CD.enemy_hp,timer:0,cd:0,flash:0,mats:mats,bar:bar,
+    enemies.push({root:o,state:'PATROL',hp:CD.enemy_hp,timer:0,cd:0,cs:CS.defaults(),flash:0,mats:mats,bar:bar,
                   mixer:mixer,act:act,
                   wp:[[wp[0]-6,wp[1]-4],[wp[0]+6,wp[1]+4]],ri:0,down:false});
    });
@@ -424,17 +430,16 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
      }
     }
     if(next==='ATTACK'){
-     e.cd-=dt;
-     if(e.cd<=0){
-      e.cd=CD.enemy_attack_period_s;
-      if(d<=CD.attack_range_m){
-       playerHp=Math.max(0,playerHp-CD.enemy_damage_to_player);
-       $('php').textContent=playerHp;
-       $('phpfill').style.width=playerHp+'%';
-       $('phpfill').style.background=playerHp<40?'#e0715f':'#6ecb8f';
-       spawnPopup('−'+CD.enemy_damage_to_player,innerWidth*0.42,innerHeight*0.55);
-       if(playerHp<=0)gameOver()
-      }
+     var ea=CS.enemyAttack(e.cs,dt,{windup_s:0.35,period_s:CD.enemy_attack_period_s,
+                                      damage:CD.enemy_damage_to_player});
+     e.cs=ea.state;
+     if(ea.damage!==null&&d<=CD.attack_range_m){
+      playerHp=Math.max(0,playerHp-ea.damage);
+      $('php').textContent=playerHp;
+      $('phpfill').style.width=playerHp+'%';
+      $('phpfill').style.background=playerHp<40?'#e0715f':'#6ecb8f';
+      spawnPopup('−'+ea.damage,innerWidth*0.42,innerHeight*0.55);
+      if(playerHp<=0)gameOver()
      }
     }
    });
@@ -470,14 +475,18 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
     var dx=e.root.position.x-px,dz=e.root.position.z-pz,d=Math.sqrt(dx*dx+dz*dz);
     if(d<bd){bd=d;best=e}
    });
-   if(!best||bd>CD.player_attack_range_m){combatLog='ATTACK 未命中：需靠近敌人 '+CD.player_attack_range_m+'m';return}
-   best.hp=Math.max(0,best.hp-CD.melee_damage);
+   var mr=CS.playerMelee(cs,bd,CD.player_attack_range_m,CD.melee_damage,
+                         best?best.hp:CD.enemy_hp,FX.feedback.hit_flash_s);
+   cs=mr.state;
+   if(!mr.hit){combatLog=mr.blocked_cd?('ATTACK 冷却中 '+cs.player_atk_cd.toFixed(2)+'s'):
+                ('ATTACK 未命中：需靠近敌人 '+CD.player_attack_range_m+'m');return}
+   best.hp=mr.hp;
    best.flash=FX.feedback.hit_flash_s;hits++;
    $('hits').textContent=hits;
    spawnPopup('−'+CD.melee_damage,innerWidth*0.58,innerHeight*0.45);
    combatLog='命中 '+best.state+' 敌人，剩余 HP '+best.hp;
    score+=CD.drop_value_score;$('score').textContent=score;
-   advance('melee_hit',CD.drop_value_score);
+   CS.saveEvents('melee',mr.hit,mr.kill).forEach(function(x){advance(x[0],x[1])});
    if(best.hp<=0){
     best.state='DOWN';best.down=true;
     best.root.traverse(function(c){if(c.isMesh&&c.material)c.material.color.setHex(stateColor('DOWN'))});
@@ -486,7 +495,6 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
     combatLog='敌人倒地：掉落 '+CD.drop_coins+' 金币，背包 +1';
     spawnPopup('+'+CD.drop_coins+' 金币',innerWidth*0.58,innerHeight*0.38);
     if(best.act)best.act.stop();if(best.bar)best.bar.visible=false;
-    advance('target_down',CD.drop_value_score);
    }
   }
   function toggleCover(){
@@ -543,8 +551,9 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   }
   function loop(){
    requestAnimationFrame(loop);
-   if(paused){r.render(sc,cam);return}
+   if(!ready||paused){r.render(sc,cam);return}
    var dt=Math.min(clock.getDelta(),0.05),t=clock.getElapsedTime();
+   cs=CS.tick(cs,dt).state;
    if(mixer)mixer.update(dt);
    tickBlink(dt);tickMission(dt);tickCoins(dt);tickEnemies(dt);tickPopups(dt);
    cpRing.rotation.z+=dt*0.8;
@@ -595,7 +604,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   };
   $('bstart').onclick=function(){
    started=true;$('login').style.display='none';
-   console.log('R147_START ok version=0.1.0-gta6-r147 save='+saveState.v);
+   console.log('R148_START ok version=0.1.0-gta6-r148 save='+saveState.v+' fullscreen=yes');
   };
   $('battack').onclick=function(){melee();$('wardlog')&&($('wardlog').textContent=combatLog)};
   $('bcover').onclick=function(){toggleCover()};

@@ -14,8 +14,8 @@ def t(name, cond, extra=''):
 html = open(os.path.join(A, 'index.html'), encoding='utf-8').read()
 srcs = re.findall(r'<script src="([^"]+)"', html)
 js = sorted(f for f in os.listdir(A) if f.endswith('.js'))
-t('A01 index.html 引用 12 个内嵌 js 且全部存在于 assets',
-  len(srcs) == 12 and all(os.path.isfile(os.path.join(A, s)) for s in srcs),
+t('A01 index.html 引用 13 个内嵌 js 且全部存在于 assets',
+  len(srcs) == 13 and all(os.path.isfile(os.path.join(A, s)) for s in srcs),
   str([s for s in srcs if not os.path.isfile(os.path.join(A, s))]))
 t('A02 assets 下每个 js 都被 index.html 引用（无冗余脚本）',
   sorted(srcs) == js, 'srcs=%d js=%d' % (len(srcs), len(js)))
@@ -62,22 +62,43 @@ for f, var, meshes, skinned, morphs, anims in SPECS:
 
 for f, pref in [('world_data.js','window.WORLD='), ('wardrobe_data.js','window.WARDROBE='),
                 ('combat_data.js','window.COMBAT='), ('fx_data.js','window.FX='),
-                ('save_data.js','window.GTA6_SAVE'),
+                ('save_data.js','window.GTA6_SAVE'), ('combat_sys.js','window.GTA6_COMBAT_SYS'),
                 ('morph_names.js','window.MORPH'), ('three.min.js','')]:
     p = os.path.join(A, f)
     txt = open(p, encoding='utf-8', errors='replace').read() if os.path.isfile(p) else ''
     ok = os.path.isfile(p) and (not pref or txt.startswith(pref))
-    if f == 'save_data.js':
-        # 存档模块带文件头注释，改用更强判据：导出纯逻辑且不碰 DOM / localStorage
-        ok = ('window.GTA6_SAVE =' in txt and 'localStorage' not in txt and
-              'document.' not in txt and 'function sanitize' in txt)
+    if f in ('save_data.js', 'combat_sys.js'):
+        # 纯逻辑模块带文件头注释，改用更强判据：导出纯逻辑且不碰 DOM / THREE / localStorage
+        exp = 'window.GTA6_SAVE =' if f == 'save_data.js' else 'window.GTA6_COMBAT_SYS ='
+        ok = (exp in txt and 'localStorage' not in txt and 'document.' not in txt and
+              'THREE.' not in txt and ('function sanitize' in txt or 'function playerMelee' in txt))
     t('A06 数据 js 前缀/纯度 %s' % f, ok)
 
 t('A08 存档契约与页面自检标记',
   'window.GTA6_SAVE' in open(os.path.join(A,'save_data.js'),encoding='utf-8').read() and
-  all(k in html for k in ['R147_SAVE','R147_GAMEOVER','R147_RESTART','R147_PAUSE','R147_READY','R147_START']) and
+  all(k in html for k in ['R147_SAVE','R147_GAMEOVER','R147_RESTART','R147_PAUSE',
+                          'R148_START','R148_READY','R148_MODEL_READY']) and
   'localStorage.setItem' in html and 'SAVE.sanitize' in html and 'setDomStorageEnabled' in
   open(os.path.join(ROOT,'android_app','app','src','main','java','com','yuanbao','gta6','MainActivity.java'),encoding='utf-8').read())
+# r148 真机截图实证：系统标题栏/导航栏挤压、光照过曝、GLB 异步解析竞态
+man = open(os.path.join(ROOT, 'android_app', 'app', 'src', 'main', 'AndroidManifest.xml'), encoding='utf-8').read()
+act = open(os.path.join(ROOT, 'android_app', 'app', 'src', 'main', 'java', 'com', 'yuanbao', 'gta6', 'MainActivity.java'), encoding='utf-8').read()
+t('A09 真机全屏：NoTitleBar.Fullscreen + 沉浸隐藏导航栏 + 防息屏',
+  'Theme.NoTitleBar.Fullscreen' in man and 'SYSTEM_UI_FLAG_IMMERSIVE_STICKY' in act and
+  'SYSTEM_UI_FLAG_HIDE_NAVIGATION' in act and 'FLAG_KEEP_SCREEN_ON' in act)
+t('A10 光照不再过曝（0.75/0.85）+ 按钮排可换行 + HUD 有底衬',
+  'HemisphereLight(0xffffff,0x223355,0.75)' in html and
+  'DirectionalLight(0xffffff,0.85)' in html and
+  'flex-wrap:wrap' in html and 'background:#0b1120b0' in html)
+t('A11 GLB 异步解析竞态：ready 门控且 ready 先于首个 play',
+  'if(!ready)return;' in html and 'if(!ready||paused)' in html and
+  html.index('ready=true;') < html.index("play('Idle',false)"))
+
+t('A12 战斗系统真接线（非只落盘）',
+  'combat_sys.js' in srcs and "CS=window.GTA6_COMBAT_SYS" in html and
+  all(k in html for k in ['cs=CS.tick(cs,dt).state', 'CS.playerMelee(', 'CS.enemyAttack(',
+                          'CS.saveEvents(', 'cs:CS.defaults()']))
+
 t('A07 fx 契约 5 态 timeScale 与 combat FSM 对齐',
   'window.FX=' in open(os.path.join(A,'fx_data.js'),encoding='utf-8').read() and
   json.loads(open(os.path.join(A,'fx_data.js'),encoding='utf-8').read().split('=',1)[1].rstrip().rstrip(';'))['anim']['state_time_scale'].keys() ==
