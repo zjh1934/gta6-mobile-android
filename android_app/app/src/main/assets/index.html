@@ -1,0 +1,307 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1">
+<style>html,body{margin:0;background:#0b1120;color:#dce6f5;font-family:monospace;overflow:hidden;touch-action:none}
+canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-height:1.55;text-shadow:0 1px 3px #000;z-index:9;pointer-events:none}
+#hud b{color:#7fd4ff}#hud .v{color:#a8e6a3}#hud .w{color:#ffc98a}
+#btns{position:fixed;right:10px;bottom:12px;z-index:10}#btns button{font:13px monospace;padding:9px 12px;margin-left:5px;
+ background:#1b2b45;color:#dce6f5;border:1px solid #4a6a95;border-radius:6px}
+#stick{position:fixed;border:2px solid #7fd4ff;border-radius:50%;width:110px;height:110px;z-index:8;display:none;pointer-events:none;opacity:.55}
+#knob{position:absolute;width:44px;height:44px;border-radius:50%;background:#7fd4ff;left:33px;top:33px;opacity:.8}
+#info{position:fixed;left:10px;bottom:10px;max-height:46%;overflow:auto;font-size:11px;color:#8fa8c8;z-index:9;display:none;
+ background:#0b1120dd;padding:6px 9px;border:1px solid #334a6a;white-space:pre-line}
+#err{position:fixed;bottom:10px;left:10px;font-size:12px;color:#ffb4a2;z-index:11}
+#ward{position:fixed;left:10px;top:96px;font-size:12px;color:#dce6f5;z-index:10;display:none;
+ background:#0b1120dd;padding:8px 10px;border:1px solid #4a6a95;line-height:2}
+#ward button{font:12px monospace;padding:5px 9px;margin-right:5px;background:#1b2b45;color:#dce6f5;border:1px solid #4a6a95;border-radius:5px}</style></head><body>
+<div id="hud"><b>GTA6 Mobile</b> r143 · 横屏街区 / 衣橱预览<br>
+状态 <span class="v" id="st">载入中</span> · 动画 <span class="v" id="clip">-</span> · FPS <span class="v" id="fps">-</span> / <span class="v" id="tfps">30</span><br>
+分区 <span class="v" id="chunk">-</span> / <span class="v" id="nchunk">25</span> · 载具 <span class="v" id="cars">-</span> · 档位 <span class="v" id="tier">MEDIUM</span><br>
+任务 <span class="v" id="mission">-</span> · 步骤 <span class="v" id="step">0/3</span> · 分数 <span class="v" id="score">0</span> · 眨眼 <span class="v" id="blink">off</span><br>
+金币 <span class="v" id="coins">0</span> · 染色 <span class="v" id="dye">-</span> · 衣橱 <span class="v" id="wardstate">3/3</span><br>
+<span class="w">左半屏摇杆 / 右半屏转视角 / 靠近车触发任务 / 走到蓝色检查点 / 拾金币换染色</span></div>
+<div id="btns"><button id="brun">RUN</button><button id="bjump">JUMP</button><button id="btier">TIER</button><button id="binfo">INFO</button><button id="bward">WARDROBE</button></div>
+<div id="stick"><div id="knob"></div></div><div id="info"></div>
+<div id="ward"><b>衣橱 / WARDROBE</b>（upper·lower 可同时装备，per_slot_max=1）<br>
+<button id="w_upper">UPPER</button><button id="d_upper">DYE UPPER</button><br>
+<button id="w_lower">LOWER</button><button id="d_lower">DYE LOWER</button><br>
+<button id="w_hair">HAIR</button><button id="d_hair">DYE HAIR</button><br>
+<span id="wardlog">染一次 10 金币；拾 1 枚 +5</span></div>
+<div id="err"></div>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script>
+<script src="morph_names.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script>
+<script src="model.js"></script><script src="vehicle.js"></script><script>
+(function(){
+ var W=window.WORLD,WD=window.WARDROBE;
+ // r103 FSM / r90-r111 眨眼与上限 / r105 相机 / r68 世界契约 / r76 画质档
+ var FSM={ANIM_BLEND:0.18,WALK_ENTER:0.12,WALK_EXIT:0.1,RUN_ENTER:0.75,RUN_EXIT:0.62};
+ var BLINK={BASE:5.0,JITTER:2.0,CLOSE:0.10,OPEN:0.15,CAP:0.35,INDEX:16};
+ var CLIPS=['Idle','Walk','Run','Sprint','Jump','Dance_Simple','Dance_BodyRoll','Dance_Charleston'];
+ var ONESHOT=['Jump','Dance_Simple','Dance_BodyRoll','Dance_Charleston'];
+ var FOV=75,HALF=0.5,BLDG=20,CARS_MAX=6;
+ var TIERS=Object.keys(W.tiers),TIER_IDX=TIERS.indexOf(W.quality_default),tier=W.quality_default;
+ var $=function(i){return document.getElementById(i)};
+ function log(t){$('err').textContent=t;console.log('R142 '+t)}
+ try{
+  var sc=new THREE.Scene();sc.background=new THREE.Color(0x0b1120);
+  sc.fog=new THREE.Fog(0x0b1120,18,W.tiers[tier].draw_distance_m);
+  var cam=new THREE.PerspectiveCamera(FOV,innerWidth/innerHeight,0.01,600);
+  var r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+  r.setSize(innerWidth,innerHeight);r.outputEncoding=THREE.sRGBEncoding;document.body.appendChild(r.domElement);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x223355,1.5));
+  var dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(4,8,5);sc.add(dl);
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(W.world_size_m,W.world_size_m),
+     new THREE.MeshStandardMaterial({color:0x1c2b40,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-0.01;sc.add(ground);
+  var grid=new THREE.GridHelper(W.world_size_m,50,0x33507a,0x253a58);sc.add(grid);
+  // --- 街区：25 个 chunk，共享几何/材质，InstancedMesh 每区 1 次 draw call
+  var box=new THREE.BoxGeometry(1,1,1),bmat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.92});
+  var chunks=[];
+  function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  function lcg(seed){var x=seed;return function(){x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
+  var mtx=new THREE.Matrix4(),col=new THREE.Color();
+  W.chunks.forEach(function(c){
+   var rnd=lcg(hash(c.id)),im=new THREE.InstancedMesh(box,bmat,BLDG);
+   for(var i=0;i<BLDG;i++){
+    var dx=(rnd()*2-1)*42,dz=(rnd()*2-1)*42;
+    if(Math.abs(dx)<11&&Math.abs(dz)<11){dx+=dx<0?-14:14}
+    var w=5+rnd()*8,h=5+rnd()*34,d=5+rnd()*8;
+    mtx.makeScale(w,h,d);mtx.setPosition(c.center[0]+dx,h/2,c.center[2]+dz);
+    im.setMatrixAt(i,mtx);
+    col.setHSL(0.58+rnd()*0.06,0.22,0.20+rnd()*0.16);im.setColorAt(i,col);
+   }
+   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
+   im.visible=false;sc.add(im);chunks.push({id:c.id,cx:c.center[0],cz:c.center[2],mesh:im});
+  });
+  function activeChunks(px,pz){
+   var sorted=chunks.slice().sort(function(a,b){
+    return ((a.cx-px)*(a.cx-px)+(a.cz-pz)*(a.cz-pz))-((b.cx-px)*(b.cx-px)+(b.cz-pz)*(b.cz-pz))});
+   var keep={};for(var i=0;i<Math.min(W.max_active_chunks,sorted.length);i++)keep[sorted[i].id]=1;
+   chunks.forEach(function(c){c.mesh.visible=!!keep[c.id]});
+   return sorted.slice(0,W.max_active_chunks).map(function(c){return c.id}).join(',');
+  }
+  // --- 检查点（任务 m01 reach_checkpoint）
+  var cp=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,0.3,24),
+      new THREE.MeshStandardMaterial({color:0x2e7fd4,emissive:0x1b4f8a,emissiveIntensity:0.8}));
+  cp.position.set(24,0.15,24);sc.add(cp);
+  var cpRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.12,8,24),
+      new THREE.MeshBasicMaterial({color:0x7fd4ff}));cpRing.position.set(24,0.2,24);cpRing.rotation.x=Math.PI/2;sc.add(cpRing);
+  var actor=null,mixer=null,actions={},cur='',bodyMesh=null,cars=[];
+  var yaw=0,camYaw=0.55,camDist=4.6,stick={x:0,y:0},stickMag=0,running=false;
+  var lstate='IDLE',oneshotUntil=0,blinkT=0,blinkNext=BLINK.BASE,blinkPhase=0,blinkK=0,blinks=0;
+  var score=0,step=0,inCar=false,mission=W.missions[0],money=0,coins=[],wardMeshes={};
+ var SLOT_KEYS=['upper','lower','hair'],slotOn={upper:true,lower:true,hair:true},dyeIdx={upper:0,lower:0,hair:0};
+  var clock=new THREE.Clock(),frames=0,fpsT=0,fps=0,chunkT=0;
+  function roll(){return BLINK.BASE+(Math.random()*2-1)*BLINK.JITTER}
+  function setState(s){lstate=s;$('st').textContent=s}
+  function clipOf(s){return s==='RUN'?'Run':(s==='WALK'?'Walk':'Idle')}
+  function play(name,oneshot){
+   if(!actions[name]){log('缺动画 '+name);return}
+   if(cur===name&&!oneshot)return;
+   var n=actions[name];n.reset().setEffectiveWeight(1).play();
+   if(cur&&actions[cur]&&cur!==name)actions[cur].crossFadeTo(n,FSM.ANIM_BLEND,false);
+   cur=name;$('clip').textContent=name;
+   if(oneshot){n.setLoop(THREE.LoopOnce,1);oneshotUntil=clock.getElapsedTime()+1.2}
+  }
+  function loco(m){
+   if(lstate==='IDLE')return m>=FSM.WALK_ENTER?(m>=FSM.RUN_ENTER?'RUN':'WALK'):'IDLE';
+   if(lstate==='WALK')return m<FSM.WALK_EXIT?'IDLE':(m>=FSM.RUN_ENTER?'RUN':'WALK');
+   return m<FSM.RUN_EXIT?(m<FSM.WALK_EXIT?'IDLE':'WALK'):'RUN';
+  }
+  function findBody(o){
+   o.traverse(function(c){if(c.isMesh&&c.morphTargetInfluences&&c.morphTargetInfluences.length===34)bodyMesh=c});
+   $('nchunk').textContent=W.chunks.length;
+  }
+  function parseB64(key,cb){
+   var bin=atob(window[key]),buf=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+   new THREE.GLTFLoader().parse(buf.buffer,'',cb,function(e){log('GLB 解析失败 '+key+': '+e)});
+  }
+  parseB64('MODEL_B64',function(g){
+   actor=g.scene;sc.add(actor);findBody(actor);
+   mixer=new THREE.AnimationMixer(actor);
+   g.animations.forEach(function(c){actions[c.name]=mixer.clipAction(c)});
+   play('Idle',false);$('st').textContent='IDLE';
+   $('chunk').textContent=activeChunks(actor.position.x,actor.position.z);
+   initWardrobe();
+  });
+  parseB64('VEHICLE_B64',function(g){
+   var n=Math.max(1,Math.round(W.tiers[tier].traffic_density*CARS_MAX));
+   var spots=[[16,-16],[-16,16],[32,32],[-32,-32],[16,32],[-32,16]];
+   for(var i=0;i<CARS_MAX;i++){
+    var c=g.scene.clone(true);c.position.set(spots[i][0],0,spots[i][1]);
+    c.rotation.y=(i%2)?Math.PI/2:0;c.visible=i<n;sc.add(c);cars.push(c);
+   }
+   $('cars').textContent=n+' / '+CARS_MAX;
+   initCoins();
+   console.log('R143_READY clips='+(mixer?8:0)+' nodes='+(actor?actor.children.length:0)+
+     ' morphs='+(bodyMesh?bodyMesh.morphTargetInfluences.length:0)+' resolve=by_index chunks='+W.chunks.length+
+     ' active='+W.max_active_chunks+' cars='+n+' missions='+W.missions.length+' tier='+tier+
+     ' coins='+WD.coin_count+' slots='+WD.slots.length+' dyes='+WD.dye_palette.length+' money=0'+
+     ' draw_calls_est='+(4+n*8+BLDG*4+WD.coin_count)+' tri_est='+(W.max_active_chunks*BLDG*12+53512));
+   log('');
+  });
+  // r143 金币系统：共享几何/材质、确定性 12 个坐标（对应《小猪奇奇》1.3.2 / 7.1.2 金币逻辑最终版）
+  var coinGeo=null,coinMat=null;
+  var COIN_SPOTS=[[8,8],[-8,12],[18,-8],[-18,-14],[30,18],[-30,26],[12,34],[-12,-30],[42,6],[-42,8],[24,-34],[-24,-8]];
+  function initCoins(){
+   coinGeo=new THREE.CylinderGeometry(0.42,0.42,0.08,16);
+   coinMat=new THREE.MeshStandardMaterial({color:0xf2c14e,emissive:0x6b4a00,metalness:0.3,roughness:0.45});
+   for(var i=0;i<WD.coin_count;i++){
+    var p=COIN_SPOTS[i%COIN_SPOTS.length],c=new THREE.Mesh(coinGeo,coinMat);
+    c.position.set(p[0],0.9,p[1]);c.rotation.x=Math.PI/2;sc.add(c);
+    coins.push({mesh:c,taken:false});
+   }
+  }
+  function tickCoins(dt){
+   if(!actor)return;
+   for(var i=0;i<coins.length;i++){
+    var o=coins[i];if(o.taken)continue;
+    o.mesh.rotation.z+=dt*2.2;
+    var dx=actor.position.x-o.mesh.position.x,dz=actor.position.z-o.mesh.position.z;
+    if(dx*dx+dz*dz<6.25){
+     o.taken=true;o.mesh.visible=false;
+     money+=WD.coin_value;score+=WD.coin_value;
+     $('coins').textContent=money;$('score').textContent=score;
+    }
+   }
+  }
+  // r143 衣橱：按 r92 槽位规则装备/卸载，按预览色板染 material.color（不写回 GLB、不碰 body morph）
+  function initWardrobe(){
+   if(!actor)return;
+   SLOT_KEYS.forEach(function(k){wardMeshes[k]=null});
+   actor.traverse(function(o){
+    if(!o.isMesh)return;
+    var low=((o.name||'')+'|'+((o.parent&&o.parent.name)||'')).toLowerCase();
+    if(low.indexOf('garment_upper')>=0)wardMeshes.upper=o;
+    else if(low.indexOf('garment_lower')>=0)wardMeshes.lower=o;
+    else if(low.indexOf('hair_l2_shell')>=0||low.indexOf('hair_shell')>=0)wardMeshes.hair=o;
+   });
+   SLOT_KEYS.forEach(function(k){
+    var m=wardMeshes[k];if(!m)return;
+    m.material=m.material.clone();
+    m.material.color.setHex(WD.dye_palette[0].color);
+   });
+   renderWard();
+  }
+  function renderWard(){
+   var on=0;SLOT_KEYS.forEach(function(k){if(slotOn[k])on++});
+   $('wardstate').textContent=on+'/'+SLOT_KEYS.length;
+   $('dye').textContent=WD.dye_palette[dyeIdx.upper].name+' / '+WD.dye_palette[dyeIdx.lower].name+' / '+WD.dye_palette[dyeIdx.hair].name;
+   SLOT_KEYS.forEach(function(k){var b=$('w_'+k);if(b)b.textContent=k.toUpperCase()+' '+(slotOn[k]?'ON':'OFF')});
+  }
+  function toggleSlot(k){
+   slotOn[k]=!slotOn[k];
+   if(wardMeshes[k])wardMeshes[k].visible=slotOn[k];
+   renderWard();
+   $('wardlog').textContent=k+' '+(slotOn[k]?'已装备':'已卸下')+'；body 网格/morph/动画不变';
+  }
+  function dyeSlot(k){
+   if(money<WD.dye_cost_coins){$('wardlog').textContent='金币不足：需要 '+WD.dye_cost_coins+'，当前 '+money;return}
+   money-=WD.dye_cost_coins;
+   dyeIdx[k]=(dyeIdx[k]+1)%WD.dye_palette.length;
+   var m=wardMeshes[k],p=WD.dye_palette[dyeIdx[k]];
+   if(m)m.material.color.setHex(p.color);
+   $('coins').textContent=money;renderWard();
+   $('wardlog').textContent=k+' → '+p.name+'（-'+WD.dye_cost_coins+' 金币，material.color 预览色）';
+  }
+  function tickBlink(dt){
+   if(!bodyMesh)return;
+   blinkT+=dt;
+   if(blinkPhase===0){if(blinkT>=blinkNext){blinkPhase=1;blinkT=0;blinks++}}
+   else if(blinkPhase===1){blinkK=Math.min(1,blinkT/BLINK.CLOSE);if(blinkK>=1){blinkPhase=2;blinkT=0}}
+   else{blinkK=Math.max(0,1-blinkT/BLINK.OPEN);if(blinkK<=0){blinkPhase=0;blinkT=0;blinkNext=roll()}}
+   bodyMesh.morphTargetInfluences[BLINK.INDEX]=blinkK*BLINK.CAP;
+   $('blink').textContent=blinkPhase?('k='+blinkK.toFixed(2)+' ×0.35 → '+window.MORPH_NAMES[BLINK.INDEX]):'待机('+blinks+')';
+  }
+  // 任务：m01_first_drive 三步事件，与 missions.json 逐项一致；第 2 个任务仅展示（战斗未实现）
+  function advance(ev,pts){
+   if(step>=mission.steps.length)return;
+   if(mission.steps[step].event!==ev)return;
+   score+=pts;step++;
+   $('score').textContent=score;$('step').textContent=step+'/'+mission.steps.length;
+   $('mission').textContent=step>=mission.steps.length?(mission.title+' 完成'):(mission.title+' → '+mission.steps[step].event);
+  }
+  function tickMission(dt){
+   if(!actor)return;
+   if(step===0){
+    for(var i=0;i<cars.length;i++){
+     if(!cars[i].visible)continue;
+     var dx=actor.position.x-cars[i].position.x,dz=actor.position.z-cars[i].position.z;
+     if(dx*dx+dz*dz<9){inCar=true;advance('enter_vehicle',10);break}
+    }
+   }else if(step===1){
+    var ex=actor.position.x-24,ez=actor.position.z-24;
+    if(ex*ex+ez*ez<12.25)advance('reach_checkpoint',20);
+   }else if(step===2&&stickMag>0.05&&inCar){
+    inCar=false;advance('exit_vehicle',10);
+   }
+  }
+  function loop(){
+   requestAnimationFrame(loop);
+   var dt=Math.min(clock.getDelta(),0.05),t=clock.getElapsedTime();
+   if(mixer)mixer.update(dt);
+   tickBlink(dt);tickMission(dt);tickCoins(dt);
+   cpRing.rotation.z+=dt*0.8;
+   var m=Math.min(1,Math.sqrt(stick.x*stick.x+stick.y*stick.y));stickMag=running?Math.max(m,0.9):m;
+   var want=loco(stickMag);if(want!==lstate)setState(want);
+   if(t>oneshotUntil&&(!cur||ONESHOT.indexOf(cur)<0||!actions[cur].isRunning()))play(clipOf(lstate),false);
+   if(actor){
+    var sp=(lstate==='RUN'?3.4:(lstate==='WALK'?1.35:0))*dt;
+    if(sp>0){
+     yaw=Math.atan2(stick.x,-stick.y);actor.rotation.y=yaw;
+     actor.position.x+=Math.sin(yaw)*sp;actor.position.z+=Math.cos(yaw)*sp;
+    }
+    chunkT+=dt;if(chunkT>0.3){chunkT=0;$('chunk').textContent=activeChunks(actor.position.x,actor.position.z)}
+    var cx=actor.position.x+Math.sin(camYaw)*camDist,cz=actor.position.z+Math.cos(camYaw)*camDist;
+    cam.position.set(cx,1.9,cz);cam.lookAt(actor.position.x,1.5,actor.position.z);
+   }
+   r.render(sc,cam);
+   frames++;fpsT+=dt;if(fpsT>=0.5){fps=Math.round(frames/fpsT);frames=0;fpsT=0;$('fps').textContent=fps}
+  }
+  loop();
+  var stickEl=$('stick'),knob=$('knob'),sid=null,oid=null;
+  function sxy(x,y){var dx=x-sid.cx,dy=y-sid.cy,L=Math.sqrt(dx*dx+dy*dy),K=Math.min(1,L/44);
+   stick.x=(L?dx/L:0)*K;stick.y=(L?dy/L:0)*K;knob.style.left=(33+stick.x*33)+'px';knob.style.top=(33+stick.y*33)+'px'}
+  function down(e){for(var i=0;i<e.changedTouches.length;i++){var p=e.changedTouches[i];
+   if(p.clientX<innerWidth*HALF&&sid===null){sid={id:p.identifier,cx:p.clientX,cy:p.clientY};
+    stickEl.style.display='block';stickEl.style.left=(p.clientX-55)+'px';stickEl.style.top=(p.clientY-55)+'px';sxy(p.clientX,p.clientY)}
+   else if(oid===null){oid={id:p.identifier,x:p.clientX}}}}
+  function move(e){for(var i=0;i<e.changedTouches.length;i++){var p=e.changedTouches[i];
+   if(sid&&p.identifier===sid.id)sxy(p.clientX,p.clientY);
+   if(oid&&p.identifier===oid.id){camYaw-=(p.clientX-oid.x)*0.008;oid.x=p.clientX}}}
+  function up(e){for(var i=0;i<e.changedTouches.length;i++){var p=e.changedTouches[i];
+   if(sid&&p.identifier===sid.id){sid=null;stick.x=0;stick.y=0;stickEl.style.display='none';knob.style.left='33px';knob.style.top='33px'}
+   if(oid&&p.identifier===oid.id)oid=null}}
+  addEventListener('touchstart',down,{passive:true});addEventListener('touchmove',move,{passive:true});
+  addEventListener('touchend',up);addEventListener('touchcancel',up);
+  $('brun').onclick=function(){running=!running;$('brun').textContent=running?'RUN ✓':'RUN'};
+  $('bjump').onclick=function(){play('Jump',true)};
+  $('btier').onclick=function(){
+   TIER_IDX=(TIER_IDX+1)%TIERS.length;tier=TIERS[TIER_IDX];
+   sc.fog.far=W.tiers[tier].draw_distance_m;
+   r.setPixelRatio(tier==='LOW'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2));
+   var n=Math.max(1,Math.round(W.tiers[tier].traffic_density*CARS_MAX));
+   cars.forEach(function(c,i){c.visible=i<n});
+   $('tier').textContent=tier;$('cars').textContent=n+' / '+CARS_MAX;
+   $('tfps').textContent=W.tiers[tier].target_fps;
+  };
+  $('bward').onclick=function(){var n=$('ward');n.style.display=n.style.display==='block'?'none':'block'};
+  SLOT_KEYS.forEach(function(k){
+   $('w_'+k).onclick=function(){toggleSlot(k)};
+   $('d_'+k).onclick=function(){dyeSlot(k)};
+  });
+  $('binfo').onclick=function(){var n=$('info');n.style.display=n.style.display==='block'?'none':'block';
+   var ms=W.missions.map(function(m){return m.id+' '+m.title+' ['+m.steps.map(function(s){return s.event}).join('→')+']'}).join('\n');
+   var ts=TIERS.map(function(k){return k+' fps='+W.tiers[k].target_fps+' dist='+W.tiers[k].draw_distance_m+' traffic='+W.tiers[k].traffic_density}).join('\n');
+   n.textContent='34 morph（by_index，r108 桥接）\n'+window.MORPH_NAMES.map(function(x,i){return i+' '+x}).join(' / ')+
+    '\n\n分区 '+W.chunks.length+' 个 / 同时激活 '+W.max_active_chunks+' / 半径 '+W.load_radius+
+    '\n任务\n'+ms+'\n画质档（默认 '+W.quality_default+'）\n'+ts+
+    '\n衣橱槽位 '+WD.slots.join('/')+' / per_slot_max='+WD.slot_rules.per_slot_max+
+    ' / 染色板 '+WD.dye_palette.length+' 色 / 金币 '+money+'\n'+
+    '\n\n注：m02 战斗事件未实现；染色为 material.color 预览色，非 dye shader；本包为 WebView 预览，非 Godot 运行时';
+  };
+  $('mission').textContent=mission.title+' → '+mission.steps[0].event;
+  $('step').textContent='0/'+mission.steps.length;$('tier').textContent=tier;
+  $('tfps').textContent=W.tiers[tier].target_fps;
+ }catch(e){log('初始化失败: '+e)}
+})();</script></body></html>

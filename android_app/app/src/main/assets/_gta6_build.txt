@@ -1,0 +1,8 @@
+package=com.yuanbao.avatardressup
+version=0.1.0-gta6-r143
+orientation=landscape
+asset=r102 asian female assembly + vehicle_sedan_yup + world_chunks + missions + quality_tiers
+engine=unknown (WebView interactive preview, not Godot runtime)
+contracts=r103 FSM, r108 morph bridge, r111 blink, r105 camera, r68 chunks, r76 quality, r92 wardrobe, r91 appearance
+redundancy=OrbitControls.js removed (unused)
+features=wardrobe dye + coin economy (r143)
