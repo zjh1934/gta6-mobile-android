@@ -11,11 +11,12 @@ import org.junit.runners.JUnit4;
 @RunWith(JUnit4.class)
 public class GameLogicTest {
     static String read(String p) throws IOException { return new String(Files.readAllBytes(Paths.get(p)), "UTF-8"); }
-    static String html, cdjs;
+    static String html, cdjs, svjs;
     @BeforeClass public static void load() throws Exception {
         // 从 APK 内嵌资源同步到 assets 的真实文件读，测试失败即说明包内内容变了
         html = read("src/main/assets/index.html");
         cdjs = read("src/main/assets/combat_data.js");
+        svjs = read("src/main/assets/save_data.js");
     }
     // ---- 敌人 FSM 决策：与 index.html decideEnemy 同语义的独立复算（纯函数、决策表） ----
     static String decide(String st, double hp, double d, double sight, double exit, double atk, double fleeRatio) {
@@ -55,10 +56,20 @@ public class GameLogicTest {
         assertEquals(4, c.getJSONArray("waypoints").length());
         assertEquals(0.35, c.getDouble("cover_speed_scale"), 1e-9);
     }
+    // ---- r147 存档契约（常量在 Node 单测里真跑，这里只做 JVM 侧交叉核对） ----
+    @Test public void saveContract() {
+        for (String k : new String[]{"gta6_mobile_save_v1", "function sanitize", "function applyEvent",
+                                     "function onRestart", "function onReset", "window.GTA6_SAVE"})
+            assertTrue("存档模块缺少 " + k, svjs.contains(k));
+        assertFalse("存档纯逻辑不应碰 DOM/localStorage", svjs.contains("localStorage") || svjs.contains("document."));
+    }
     @Test public void htmlContracts() {
         for (String k : new String[]{"SkeletonUtils", "R145_READY", "decideEnemy", "flee_speed", "playerHp"})
             assertTrue("缺少 " + k, html.contains(k));
-        assertTrue("r145 启动自检标记缺失", html.contains("R145_START"));
-        assertFalse("仍引用 r144 旧启动标记", html.contains("R144_START"));
+        for (String k : new String[]{"R147_START", "R147_SAVE", "R147_GAMEOVER", "R147_RESTART",
+                                     "R147_PAUSE", "R147_READY", "R145_READY", "localStorage.setItem",
+                                     "SAVE.sanitize", "id=\"over\"", "id=\"pause\""})
+            assertTrue("缺少 " + k, html.contains(k));
+        assertFalse("旧启动标记残留", html.contains("R144_START") || html.contains("R145_START"));
     }
 }

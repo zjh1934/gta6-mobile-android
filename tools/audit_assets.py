@@ -14,8 +14,8 @@ def t(name, cond, extra=''):
 html = open(os.path.join(A, 'index.html'), encoding='utf-8').read()
 srcs = re.findall(r'<script src="([^"]+)"', html)
 js = sorted(f for f in os.listdir(A) if f.endswith('.js'))
-t('A01 index.html 引用 11 个内嵌 js 且全部存在于 assets',
-  len(srcs) == 11 and all(os.path.isfile(os.path.join(A, s)) for s in srcs),
+t('A01 index.html 引用 12 个内嵌 js 且全部存在于 assets',
+  len(srcs) == 12 and all(os.path.isfile(os.path.join(A, s)) for s in srcs),
   str([s for s in srcs if not os.path.isfile(os.path.join(A, s))]))
 t('A02 assets 下每个 js 都被 index.html 引用（无冗余脚本）',
   sorted(srcs) == js, 'srcs=%d js=%d' % (len(srcs), len(js)))
@@ -62,11 +62,22 @@ for f, var, meshes, skinned, morphs, anims in SPECS:
 
 for f, pref in [('world_data.js','window.WORLD='), ('wardrobe_data.js','window.WARDROBE='),
                 ('combat_data.js','window.COMBAT='), ('fx_data.js','window.FX='),
+                ('save_data.js','window.GTA6_SAVE'),
                 ('morph_names.js','window.MORPH'), ('three.min.js','')]:
     p = os.path.join(A, f)
-    ok = os.path.isfile(p) and (not pref or open(p, encoding='utf-8', errors='replace').read().startswith(pref))
-    t('A06 数据 js 前缀 %s' % f, ok)
+    txt = open(p, encoding='utf-8', errors='replace').read() if os.path.isfile(p) else ''
+    ok = os.path.isfile(p) and (not pref or txt.startswith(pref))
+    if f == 'save_data.js':
+        # 存档模块带文件头注释，改用更强判据：导出纯逻辑且不碰 DOM / localStorage
+        ok = ('window.GTA6_SAVE =' in txt and 'localStorage' not in txt and
+              'document.' not in txt and 'function sanitize' in txt)
+    t('A06 数据 js 前缀/纯度 %s' % f, ok)
 
+t('A08 存档契约与页面自检标记',
+  'window.GTA6_SAVE' in open(os.path.join(A,'save_data.js'),encoding='utf-8').read() and
+  all(k in html for k in ['R147_SAVE','R147_GAMEOVER','R147_RESTART','R147_PAUSE','R147_READY','R147_START']) and
+  'localStorage.setItem' in html and 'SAVE.sanitize' in html and 'setDomStorageEnabled' in
+  open(os.path.join(ROOT,'android_app','app','src','main','java','com','yuanbao','gta6','MainActivity.java'),encoding='utf-8').read())
 t('A07 fx 契约 5 态 timeScale 与 combat FSM 对齐',
   'window.FX=' in open(os.path.join(A,'fx_data.js'),encoding='utf-8').read() and
   json.loads(open(os.path.join(A,'fx_data.js'),encoding='utf-8').read().split('=',1)[1].rstrip().rstrip(';'))['anim']['state_time_scale'].keys() ==

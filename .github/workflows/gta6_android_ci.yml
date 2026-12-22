@@ -11,7 +11,7 @@ on:
       tag:
         description: 'Release tag'
         required: false
-        default: 'gta6-r146'
+        default: 'gta6-r147'
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    name: 资产审计 + JUnit 单测 → assembleDebug → SDK 强校验 → Release 直链
+    name: 资产审计 + Node/JUnit 单测 + JS 语法 → assembleDebug → SDK 强校验 → Release 直链
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
@@ -42,6 +42,18 @@ jobs:
           grep -q 'ASSET_AUDIT PASS' asset_audit.log
           echo '### 资产审计（14 项）' >> "$GITHUB_STEP_SUMMARY"
           grep -E '^(PASS|FAIL|ASSET_AUDIT)' asset_audit.log >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Node 真单测（存档纯逻辑 16 项）与全部 JS 语法门禁
+        run: |
+          node tools/test_save_logic.js | tee node_test.log
+          grep -q 'SAVE_TEST cases=16 PASS' node_test.log
+          # 内联 JS 从 index.html 抽出后交给 node --check（现成工具，防白屏）
+          python3 tools/extract_inline_js.py android_app/app/src/main/assets/index.html > "$RUNNER_TEMP/inline.js"
+          node --check "$RUNNER_TEMP/inline.js"
+          for f in android_app/app/src/main/assets/*.js; do node --check "$f"; done
+          echo '### Node 单测 / JS 语法' >> "$GITHUB_STEP_SUMMARY"
+          tail -1 node_test.log >> "$GITHUB_STEP_SUMMARY"
+          echo '- 12 个 assets js + index.html 内联 JS：node --check 全过' >> "$GITHUB_STEP_SUMMARY"
 
       - name: JVM 单元测试（JUnit：FSM / 任务链 / 数据契约）
         working-directory: android_app
@@ -116,24 +128,26 @@ jobs:
       - name: 发布 Release 与直链
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || 'gta6-r146' }}
-          name: ${{ inputs.tag || 'gta6-r146' }} · Android CI 出包
+          tag_name: ${{ inputs.tag || 'gta6-r147' }}
+          name: ${{ inputs.tag || 'gta6-r147' }} · Android CI 出包
           body: |
             由 `gta6_android_ci.yml` 用标准 Android Gradle 工程构建（AGP 8.7.3 / Gradle 8.9）。
             产物为 runner 自带 Android SDK 的 aapt2/d8/apksigner 产出的可安装 debug APK，
             签名复用仓库内 `android/debug.keystore`，可覆盖安装。
             校验：`aapt dump badging` 包名、`aapt dump xmltree` 横屏、`apksigner verify` 签名。
+            内容新增：localStorage 存档（限幅/坏档降级）、暂停/结算界面、重开保留进度、清档重来。
             内容：r102 人物装配体 + 25 分区街区 + 载具 + 任务 m01/m02 + 4 画质档 + 衣橱换装/染色
             + 金币（r143）+ 敌人 FSM/近战/掉落/登录界面（r144）
             + 敌人骨骼动画/战斗反馈/摄像机平滑（r145）。
-            门禁：tools/audit_assets.py 14 项资产与 GLB 规格审计 + JUnit 单测全过才出包。
+            门禁：tools/audit_assets.py 16 项资产/GLB 审计 + Node 存档真单测 16 项
+            + 内联/外链 JS 的 node --check 语法门禁 + JUnit 单测，全过才出包。
           files: ${{ env.APK_PATH }}
           draft: false
           prerelease: false
 
       - name: 输出直链
         run: |
-          TAG="${{ inputs.tag || 'gta6-r146' }}"
+          TAG="${{ inputs.tag || 'gta6-r147' }}"
           BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
           {
             echo "### Release 直链"

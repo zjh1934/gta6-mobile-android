@@ -21,35 +21,49 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
 #fx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .pop{position:absolute;font:bold 15px monospace;color:#ffc98a;text-shadow:0 2px 4px #000}
 #phpbar{position:fixed;left:10px;top:88px;width:150px;height:9px;background:#22304a;border:1px solid #4a6a95;z-index:9}
-#phpfill{height:100%;width:100%;background:#6ecb8f}</style></head><body>
-<div id="hud"><b>GTA6 Mobile</b> r145 · 横屏街区 / 战斗预览<br>
+#phpfill{height:100%;width:100%;background:#6ecb8f}
+#over,#pause{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+ background:#0b1120e8;font-family:monospace;color:#dce6f5;text-align:center}
+#over .box,#pause .box{border:1px solid #7fd4ff;background:#0b1120ee;padding:20px 30px;line-height:2}
+#over h2,#pause h2{color:#ffc98a;letter-spacing:3px;margin:0 0 8px}
+#over button,#pause button{font:14px monospace;padding:8px 18px;margin:6px;background:#1b2b45;
+ color:#dce6f5;border:1px solid #4a6a95;border-radius:6px}
+#save{color:#ffc98a}</style></head><body>
+<div id="hud"><b>GTA6 Mobile</b> r147 · 横屏街区 / 存档与游戏流程<br>
 状态 <span class="v" id="st">载入中</span> · 动画 <span class="v" id="clip">-</span> · FPS <span class="v" id="fps">-</span> / <span class="v" id="tfps">30</span><br>
 分区 <span class="v" id="chunk">-</span> / <span class="v" id="nchunk">25</span> · 载具 <span class="v" id="cars">-</span> · 档位 <span class="v" id="tier">MEDIUM</span><br>
 任务 <span class="v" id="mission">-</span> · 步骤 <span class="v" id="step">0/3</span> · 分数 <span class="v" id="score">0</span> · 眨眼 <span class="v" id="blink">off</span><br>
 金币 <span class="v" id="coins">0</span> · 染色 <span class="v" id="dye">-</span> · 衣橱 <span class="v" id="wardstate">3/3</span><br>
 敌人 <span class="v" id="enemies">4</span> · 玩家 HP <span class="v" id="php">100</span> · FSM <span class="v" id="fsm">PATROL</span> · 背包 <span class="v" id="bag">0</span><br>
 目标 HP <span class="v" id="ehp">-</span> · 动画 <span class="v" id="eanim">0.6×</span> · 命中 <span class="v" id="hits">0</span><br>
+存档 <span id="save">NEW</span> · 死亡 <span class="v" id="deaths">0</span><br>
 <span class="w">摇杆移动 / 右半屏转视角 / 金币换染色 / ATTACK 近战 / COVER 掩体 / MISSION 切任务</span></div>
 <div id="btns"><button id="brun">RUN</button><button id="bjump">JUMP</button><button id="btier">TIER</button><button id="binfo">INFO</button><button id="bward">WARDROBE</button>
-<button id="battack">ATTACK</button><button id="bcover">COVER</button><button id="bmission">MISSION</button></div>
+<button id="battack">ATTACK</button><button id="bcover">COVER</button><button id="bmission">MISSION</button>
+<button id="bpause">PAUSE</button><button id="bsave">SAVE</button></div>
 <div id="stick"><div id="knob"></div></div><div id="info"></div>
 <div id="ward"><b>衣橱 / WARDROBE</b>（upper·lower 可同时装备，per_slot_max=1）<br>
 <button id="w_upper">UPPER</button><button id="d_upper">DYE UPPER</button><br>
 <button id="w_lower">LOWER</button><button id="d_lower">DYE LOWER</button><br>
 <button id="w_hair">HAIR</button><button id="d_hair">DYE HAIR</button><br>
 <span id="wardlog">染一次 10 金币；拾 1 枚 +5</span></div>
-<div id="login"><div class="box"><h1>GTA6 MOBILE</h1><div class="sub">r145 · 横屏街区 / 战斗预览</div>
-<div class="line">包名 com.yuanbao.avatardressup · 版本 0.1.0-gta6-r145</div>
+<div id="login"><div class="box"><h1>GTA6 MOBILE</h1><div class="sub">r147 · 横屏街区 / 存档与游戏流程</div>
+<div class="line">包名 com.yuanbao.avatardressup · 版本 0.1.0-gta6-r147</div>
 <div class="line">r102 亚洲女性装配体 · 25 分区街区 · 载具 · 衣橱 · 金币 · 敌人动画 FSM</div>
+<div class="line">本地存档 · 暂停/结算 · 重开保留进度</div>
 <div class="line">左半屏摇杆移动 / 右半屏拖动转视角 / 按钮层操作</div>
 <div class="warn">WebView 交互预览，非 Godot 运行时；真机观感与帧率 UNRUN</div>
 <button id="bstart">START</button></div></div>
+<div id="over"><div class="box"><h2>GAME OVER</h2><div id="overstat"></div>
+<button id="brestart">RESTART（保留进度）</button><button id="breset">RESET（清档重来）</button></div></div>
+<div id="pause"><div class="box"><h2>PAUSED</h2><div>游戏已暂停，进度已保存</div>
+<button id="bresume">RESUME</button></div></div>
 <div id="fx"></div><div id="phpbar"><div id="phpfill"></div></div><div id="err"></div>
 <script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script>
-<script src="morph_names.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script><script src="combat_data.js"></script><script src="fx_data.js"></script>
+<script src="morph_names.js"></script><script src="save_data.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script><script src="combat_data.js"></script><script src="fx_data.js"></script>
 <script src="model.js"></script><script src="vehicle.js"></script><script src="enemy.js"></script><script>
 (function(){
- var W=window.WORLD,WD=window.WARDROBE,CD=window.COMBAT,FX=window.FX;
+ var W=window.WORLD,WD=window.WARDROBE,CD=window.COMBAT,FX=window.FX,SAVE=window.GTA6_SAVE;
  // r103 FSM / r90-r111 眨眼与上限 / r105 相机 / r68 世界契约 / r76 画质档
  var FSM={ANIM_BLEND:0.18,WALK_ENTER:0.12,WALK_EXIT:0.1,RUN_ENTER:0.75,RUN_EXIT:0.62};
  var BLINK={BASE:5.0,JITTER:2.0,CLOSE:0.10,OPEN:0.15,CAP:0.35,INDEX:16};
@@ -109,8 +123,98 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   var score=0,step=0,inCar=false,missionIdx=0,mission=W.missions[0],money=0,coins=[],wardMeshes={};
  var playerHp=CD.player_hp,cover=false,bag=0,enemies=[],enemyClip=null,combatLog='',started=false,hits=0;
  var camPos=new THREE.Vector3(0,FX.camera.height_m,FX.camera.distance_m),popups=[];
+ // r147 存档 / 游戏流程：localStorage 已由 MainActivity.setDomStorageEnabled(true) 开启
+ var SAVE_PERIOD=2.0,paused=false,saveT=0,saveState=SAVE.defaults(),saveCount=0;
  var SLOT_KEYS=['upper','lower','hair'],slotOn={upper:true,lower:true,hair:true},dyeIdx={upper:0,lower:0,hair:0};
   var clock=new THREE.Clock(),frames=0,fpsT=0,fps=0,chunkT=0;
+  // ---- r147 存档：读档经 SAVE.sanitize 限幅，写档同样经它；坏档一律降级为 defaults ----
+  function collectSave(){
+   var pockets={};
+   SLOT_KEYS.forEach(function(k){pockets[k]=dyeIdx[k]});
+   return SAVE.sanitize({v:SAVE.SCHEMA,
+    score:score,money:money,bag:bag,hits:hits,hp:playerHp,deaths:saveState.deaths,
+    missionIdx:missionIdx,step:step,tier:tier,
+    wardrobe:{upper:slotOn.upper,lower:slotOn.lower,hair:slotOn.hair},dyes:pockets,
+    pos:{x:actor?actor.position.x:0,z:actor?actor.position.z:0},savedAt:Date.now()})||SAVE.defaults();
+  }
+  function save(){
+   try{
+    saveState=collectSave();
+    localStorage.setItem(SAVE.KEY,JSON.stringify(saveState));
+    saveCount++;$('save').textContent='SAVED '+saveCount;
+   }catch(e){$('save').textContent='NO-SAVE';log('存档写入失败 '+e)}
+  }
+  function loadSave(){
+   try{
+    var raw=localStorage.getItem(SAVE.KEY);
+    var s=SAVE.sanitize(raw?JSON.parse(raw):null);
+    if(!s){saveState=SAVE.defaults();$('save').textContent='NEW';console.log('R147_SAVE loaded=0 bad_or_empty=1');return}
+    saveState=s;
+    score=s.score;money=s.money;bag=s.bag;hits=s.hits;playerHp=s.hp;
+    missionIdx=s.missionIdx;mission=W.missions[missionIdx];step=s.step;
+    tier=s.tier;TIER_IDX=TIERS.indexOf(tier);
+    SLOT_KEYS.forEach(function(k){slotOn[k]=s.wardrobe[k];dyeIdx[k]=s.dyes[k]});
+    ['score','coins','bag','hits','php','step','tier','deaths'].forEach(function(id){
+     $(''+id).textContent=({score:score,coins:money,bag:bag,hits:hits,php:playerHp,
+                            step:step+'/'+mission.steps.length,tier:tier,deaths:s.deaths})[id];
+    });
+    $('phpfill').style.width=playerHp+'%';
+    $('save').textContent='LOADED';
+    console.log('R147_SAVE loaded=1 score='+score+' money='+money+' bag='+bag+' deaths='+s.deaths);
+   }catch(e){saveState=SAVE.defaults();$('save').textContent='BAD';log('存档读取失败 '+e)}
+  }
+  // 场景就绪后恢复世界侧状态（位置 / 衣橱显隐 / 预览染色 / 雾距）
+  function applySaveToWorld(){
+   var s=saveState;if(!s||!actor)return;
+   actor.position.set(s.pos.x,0,s.pos.z);
+   sc.fog.far=W.tiers[tier].draw_distance_m;
+   SLOT_KEYS.forEach(function(k){
+    var m=wardMeshes[k];
+    if(m){m.visible=slotOn[k];m.material.color.setHex(WD.dye_palette[dyeIdx[k]].color)}
+   });
+   renderWard();
+   $('deaths').textContent=s.deaths;
+  }
+  // ---- r147 游戏流程：结算 / 重开 / 清档 / 暂停 ----
+  function gameOver(){
+   if(paused)return;
+   paused=true;
+   saveState=SAVE.applyEvent(saveState,'game_over');
+   $('deaths').textContent=saveState.deaths;
+   $('overstat').textContent='分数 '+score+' · 金币 '+money+' · 命中 '+hits+' · 背包 '+bag+
+                             ' · 累计死亡 '+saveState.deaths;
+   $('over').style.display='flex';
+   spawnPopup('GAME OVER',innerWidth*0.5,innerHeight*0.4);
+   console.log('R147_GAMEOVER deaths='+saveState.deaths+' score='+score+' money='+money);
+   save();
+  }
+  function restart(){
+   var s=SAVE.onRestart(saveState);saveState=s;
+   playerHp=s.hp;score=s.score;money=s.money;bag=s.bag;hits=s.hits;
+   missionIdx=s.missionIdx;mission=W.missions[missionIdx];step=s.step;tier=s.tier;
+   if(actor)actor.position.set(0,0,0);
+   $('php').textContent=playerHp;$('phpfill').style.width='100%';
+   $('phpfill').style.background='#6ecb8f';$('score').textContent=score;
+   $('coins').textContent=money;$('bag').textContent=bag;$('hits').textContent=hits;
+   $('deaths').textContent=s.deaths;$('mission').textContent=mission.title+' → '+mission.steps[0].event;
+   $('over').style.display='none';paused=false;
+   combatLog='重开：进度保留，HP 回满，位置回出生点（敌人状态不重置）';
+   console.log('R147_RESTART kept_money='+s.money+' kept_score='+s.score+' deaths='+s.deaths);
+   save();
+  }
+  function resetSave(){
+   try{localStorage.removeItem(SAVE.KEY)}catch(e){}
+   saveState=SAVE.onReset();
+   console.log('R147_RESET cleared=1');
+   location.reload();
+  }
+  function togglePause(){
+   paused=!paused;
+   $('pause').style.display=paused?'flex':'none';
+   $('bpause').textContent=paused?'RESUME':'PAUSE';
+   if(paused)save();
+   console.log('R147_PAUSE paused='+(paused?1:0));
+  }
   function roll(){return BLINK.BASE+(Math.random()*2-1)*BLINK.JITTER}
   function setState(s){lstate=s;$('st').textContent=s}
   function clipOf(s){return s==='RUN'?'Run':(s==='WALK'?'Walk':'Idle')}
@@ -143,6 +247,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    play('Idle',false);$('st').textContent='IDLE';
    $('chunk').textContent=activeChunks(actor.position.x,actor.position.z);
    initWardrobe();
+   applySaveToWorld();
   });
   parseB64('ENEMY_B64',function(g){
    window.enemyScene=g.scene;enemyClip=g.animations[0]||null;initEnemies();
@@ -166,6 +271,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
      ' enemies='+CD.enemy_count+' fsm='+CD.fsm_states.join('/')+' missions='+W.missions.length+' hp='+CD.player_hp+' bag=0'+
      ' mixers='+enemies.filter(function(e){return e.mixer}).length+' skeletonutils=yes camera_smooth='+FX.camera.smooth+' hits=0'+
      ' draw_calls_est='+(4+n*8+BLDG*4+WD.coin_count+CD.enemy_count*2)+' tri_est='+(W.max_active_chunks*BLDG*12+53512+CD.enemy_count*4672));
+   console.log('R147_READY save_key='+SAVE.KEY+' auto_period='+SAVE_PERIOD+' ui=over/pause/save');
    log('');
   });
   // r143 金币系统：共享几何/材质、确定性 12 个坐标（对应《小猪奇奇》1.3.2 / 7.1.2 金币逻辑最终版）
@@ -327,7 +433,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
        $('phpfill').style.width=playerHp+'%';
        $('phpfill').style.background=playerHp<40?'#e0715f':'#6ecb8f';
        spawnPopup('−'+CD.enemy_damage_to_player,innerWidth*0.42,innerHeight*0.55);
-       if(playerHp<=0){playerHp=CD.player_hp;$('php').textContent=playerHp;$('phpfill').style.width='100%';combatLog='被击倒，HP 重置'}
+       if(playerHp<=0)gameOver()
       }
      }
     }
@@ -437,6 +543,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   }
   function loop(){
    requestAnimationFrame(loop);
+   if(paused){r.render(sc,cam);return}
    var dt=Math.min(clock.getDelta(),0.05),t=clock.getElapsedTime();
    if(mixer)mixer.update(dt);
    tickBlink(dt);tickMission(dt);tickCoins(dt);tickEnemies(dt);tickPopups(dt);
@@ -455,6 +562,7 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
     camPos.lerp(new THREE.Vector3(cx,FX.camera.height_m,cz),FX.camera.smooth);
     cam.position.copy(camPos);cam.lookAt(actor.position.x,FX.camera.look_height_m,actor.position.z);
    }
+   saveT+=dt;if(saveT>=SAVE_PERIOD){saveT=0;save()}
    r.render(sc,cam);
    frames++;fpsT+=dt;if(fpsT>=0.5){fps=Math.round(frames/fpsT);frames=0;fpsT=0;$('fps').textContent=fps}
   }
@@ -487,11 +595,16 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   };
   $('bstart').onclick=function(){
    started=true;$('login').style.display='none';
-   console.log('R145_START ok version=0.1.0-gta6-r145');
+   console.log('R147_START ok version=0.1.0-gta6-r147 save='+saveState.v);
   };
   $('battack').onclick=function(){melee();$('wardlog')&&($('wardlog').textContent=combatLog)};
   $('bcover').onclick=function(){toggleCover()};
-  $('bmission').onclick=function(){switchMission()};
+  $('bmission').onclick=function(){switchMission();save()};
+  $('bpause').onclick=function(){togglePause()};
+  $('bsave').onclick=function(){save();combatLog='手动存档完成'};
+  $('bresume').onclick=function(){togglePause()};
+  $('brestart').onclick=function(){restart()};
+  $('breset').onclick=function(){resetSave()};
   $('bward').onclick=function(){var n=$('ward');n.style.display=n.style.display==='block'?'none':'block'};
   SLOT_KEYS.forEach(function(k){
    $('w_'+k).onclick=function(){toggleSlot(k)};
@@ -508,6 +621,8 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
     '\n敌人 FSM '+CD.fsm_states.join('/')+' / sight='+CD.sight_m+'m / attack='+CD.attack_range_m+'m'+
     '\n骨骼动画 '+FX.anim.clone+' / 每敌人独立 Mixer / 状态倍速 '+JSON.stringify(FX.anim.state_time_scale)+
     '\n摄像机 fov='+FX.camera.fov+' smooth='+FX.camera.smooth+' / 命中 '+hits+' 次'+
+    '\n存档 '+SAVE.KEY+' schema='+SAVE.SCHEMA+' / 自动 '+SAVE_PERIOD+'s / 已写 '+saveCount+' 次'+
+    ' / 累计死亡 '+saveState.deaths+' / 事件白名单 '+SAVE.EVENTS.length+' 项'+
     '\n背包 '+bag+' 件 / 玩家 HP '+playerHp+' / 掩体 '+(cover?'ON':'OFF')+' / 当前 FSM '+$('fsm').textContent+
     '\n能力图鉴\n'+CD.codex.map(function(c){return c.id+' '+c.name+'：'+c.desc}).join(' / ')+
     '\n\n注：m02 三步已可驱动；染色为 material.color 预览色，非 dye shader；本包为 WebView 预览，非 Godot 运行时';
@@ -515,5 +630,6 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   $('mission').textContent=mission.title+' → '+mission.steps[0].event;
   $('step').textContent='0/'+mission.steps.length;$('tier').textContent=tier;
   $('tfps').textContent=W.tiers[tier].target_fps;
+  loadSave();
  }catch(e){log('初始化失败: '+e)}
 })();</script></body></html>

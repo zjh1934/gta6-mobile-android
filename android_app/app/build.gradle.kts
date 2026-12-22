@@ -9,8 +9,8 @@ android {
         applicationId = "com.yuanbao.avatardressup"
         minSdk = 21
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.0-gta6-r146"
+        versionCode = 5
+        versionName = "0.1.0-gta6-r147"
     }
 
     // 复用工程自带 debug.keystore，保证与历史版本同签名、可覆盖安装
