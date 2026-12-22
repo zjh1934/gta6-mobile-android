@@ -5,7 +5,7 @@ name: GTA6 手机版 · Android CI 出包与直链
 on:
   push:
     branches: [ main ]
-    paths: [ 'android_app/**', '.github/workflows/gta6_android_ci.yml', 'android/debug.keystore' ]
+    paths: [ 'android_app/**', '.github/workflows/gta6_android_ci.yml', 'android/debug.keystore', 'tools/**' ]
   workflow_dispatch:
     inputs:
       tag:
