@@ -44,22 +44,25 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
           ls -lh app/build/outputs/apk/debug/
 
-      - name: 现成 SDK 工具强校验（包名 / 横屏 / 签名 / 结构）
+      - name: 现成 SDK 工具强校验（逐项可诊断）
         env:
           APK: android_app/app/build/outputs/apk/debug/app-debug.apk
         run: |
-          set -e
+          set +e
+          FAIL=0
           BT="$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)"
           echo "build-tools: $BT"
-          "$BT/aapt" dump badging "$APK" | tee badging.txt
-          grep -q "package: name='com.yuanbao.avatardressup'" badging.txt
-          grep -q "application-label:'GTA6 Mobile'" badging.txt
-          "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt
-          grep -qi "screenOrientation" manifest.txt
-          grep -qi "landscape\|0x0" manifest.txt
-          "$BT/apksigner" verify --verbose "$APK" | tee signer.txt
-          grep -q "Verifies" signer.txt
-          keytool -printcert -jarfile "$APK" | tee cert.txt
+          test -s "$APK" || { echo "::error::APK 不存在"; exit 1; }
+          "$BT/aapt" dump badging "$APK" > badging.txt 2>&1
+          grep -E "^(package|application-label|sdkVersion|targetSdkVersion)" badging.txt | tee badging_key.txt
+          grep -q "package: name='com.yuanbao.avatardressup'" badging.txt || { echo "::error::包名不符"; FAIL=1; }
+          grep -q "application-label:'GTA6 Mobile'" badging.txt || { echo "::error::应用名不符"; FAIL=1; }
+          "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt 2>&1
+          grep -i "screenOrientation" manifest.txt | tee orientation.txt
+          grep -qi "landscape" manifest.txt || { echo "::error::Manifest 未读到横屏"; FAIL=1; }
+          "$BT/apksigner" verify --verbose "$APK" > signer.txt 2>&1
+          cat signer.txt
+          grep -q "Verifies" signer.txt || { echo "::error::apksigner 未通过"; FAIL=1; }
           echo "APK_SIZE=$(stat -c%s "$APK")" >> "$GITHUB_ENV"
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
           {
@@ -67,16 +70,19 @@ jobs:
             echo "| 项 | 值 |"
             echo "|---|---|"
             echo "| APK | $(stat -c%s "$APK") 字节 |"
-            echo "| 包名 | com.yuanbao.avatardressup |"
-            echo "| 横屏 | Manifest screenOrientation=landscape |"
-            echo "| 签名 | apksigner verify Verifies |"
+            echo "| build-tools | $BT |"
+            echo "| badging | $(head -1 badging.txt) |"
+            echo "| apksigner | $(head -1 signer.txt) |"
           } >> "$GITHUB_STEP_SUMMARY"
+          exit $FAIL
 
       - name: 上传构建产物
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gta6-android-debug-apk
-          path: ${{ env.APK_PATH }}
+          path: android_app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
           retention-days: 30
 
       - name: 发布 Release 与直链
