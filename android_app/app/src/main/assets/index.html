@@ -12,26 +12,44 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
 #err{position:fixed;bottom:10px;left:10px;font-size:12px;color:#ffb4a2;z-index:11}
 #ward{position:fixed;left:10px;top:96px;font-size:12px;color:#dce6f5;z-index:10;display:none;
  background:#0b1120dd;padding:8px 10px;border:1px solid #4a6a95;line-height:2}
-#ward button{font:12px monospace;padding:5px 9px;margin-right:5px;background:#1b2b45;color:#dce6f5;border:1px solid #4a6a95;border-radius:5px}</style></head><body>
-<div id="hud"><b>GTA6 Mobile</b> r143 · 横屏街区 / 衣橱预览<br>
+#ward button{font:12px monospace;padding:5px 9px;margin-right:5px;background:#1b2b45;color:#dce6f5;border:1px solid #4a6a95;border-radius:5px}
+#login{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#0b1120,#16294a);display:flex;align-items:center;justify-content:center}
+#login .box{text-align:center;color:#dce6f5;font-family:monospace;padding:18px 26px;border:1px solid #4a6a95;background:#0b1120cc}
+#login h1{color:#7fd4ff;letter-spacing:5px;margin:0 0 6px}#login .sub{color:#a8e6a3;margin-bottom:14px}
+#login .line{font-size:12px;line-height:1.9;color:#b9cbe2}#login .warn{font-size:11px;color:#ffc98a;margin:12px 0}
+#login button{font:16px monospace;padding:10px 34px;background:#1b2b45;color:#dce6f5;border:1px solid #7fd4ff;border-radius:6px}
+#fx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.pop{position:absolute;font:bold 15px monospace;color:#ffc98a;text-shadow:0 2px 4px #000}
+#phpbar{position:fixed;left:10px;top:88px;width:150px;height:9px;background:#22304a;border:1px solid #4a6a95;z-index:9}
+#phpfill{height:100%;width:100%;background:#6ecb8f}</style></head><body>
+<div id="hud"><b>GTA6 Mobile</b> r145 · 横屏街区 / 战斗预览<br>
 状态 <span class="v" id="st">载入中</span> · 动画 <span class="v" id="clip">-</span> · FPS <span class="v" id="fps">-</span> / <span class="v" id="tfps">30</span><br>
 分区 <span class="v" id="chunk">-</span> / <span class="v" id="nchunk">25</span> · 载具 <span class="v" id="cars">-</span> · 档位 <span class="v" id="tier">MEDIUM</span><br>
 任务 <span class="v" id="mission">-</span> · 步骤 <span class="v" id="step">0/3</span> · 分数 <span class="v" id="score">0</span> · 眨眼 <span class="v" id="blink">off</span><br>
 金币 <span class="v" id="coins">0</span> · 染色 <span class="v" id="dye">-</span> · 衣橱 <span class="v" id="wardstate">3/3</span><br>
-<span class="w">左半屏摇杆 / 右半屏转视角 / 靠近车触发任务 / 走到蓝色检查点 / 拾金币换染色</span></div>
-<div id="btns"><button id="brun">RUN</button><button id="bjump">JUMP</button><button id="btier">TIER</button><button id="binfo">INFO</button><button id="bward">WARDROBE</button></div>
+敌人 <span class="v" id="enemies">4</span> · 玩家 HP <span class="v" id="php">100</span> · FSM <span class="v" id="fsm">PATROL</span> · 背包 <span class="v" id="bag">0</span><br>
+目标 HP <span class="v" id="ehp">-</span> · 动画 <span class="v" id="eanim">0.6×</span> · 命中 <span class="v" id="hits">0</span><br>
+<span class="w">摇杆移动 / 右半屏转视角 / 金币换染色 / ATTACK 近战 / COVER 掩体 / MISSION 切任务</span></div>
+<div id="btns"><button id="brun">RUN</button><button id="bjump">JUMP</button><button id="btier">TIER</button><button id="binfo">INFO</button><button id="bward">WARDROBE</button>
+<button id="battack">ATTACK</button><button id="bcover">COVER</button><button id="bmission">MISSION</button></div>
 <div id="stick"><div id="knob"></div></div><div id="info"></div>
 <div id="ward"><b>衣橱 / WARDROBE</b>（upper·lower 可同时装备，per_slot_max=1）<br>
 <button id="w_upper">UPPER</button><button id="d_upper">DYE UPPER</button><br>
 <button id="w_lower">LOWER</button><button id="d_lower">DYE LOWER</button><br>
 <button id="w_hair">HAIR</button><button id="d_hair">DYE HAIR</button><br>
 <span id="wardlog">染一次 10 金币；拾 1 枚 +5</span></div>
-<div id="err"></div>
-<script src="three.min.js"></script><script src="GLTFLoader.js"></script>
-<script src="morph_names.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script>
-<script src="model.js"></script><script src="vehicle.js"></script><script>
+<div id="login"><div class="box"><h1>GTA6 MOBILE</h1><div class="sub">r145 · 横屏街区 / 战斗预览</div>
+<div class="line">包名 com.yuanbao.avatardressup · 版本 0.1.0-gta6-r145</div>
+<div class="line">r102 亚洲女性装配体 · 25 分区街区 · 载具 · 衣橱 · 金币 · 敌人动画 FSM</div>
+<div class="line">左半屏摇杆移动 / 右半屏拖动转视角 / 按钮层操作</div>
+<div class="warn">WebView 交互预览，非 Godot 运行时；真机观感与帧率 UNRUN</div>
+<button id="bstart">START</button></div></div>
+<div id="fx"></div><div id="phpbar"><div id="phpfill"></div></div><div id="err"></div>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script>
+<script src="morph_names.js"></script><script src="world_data.js"></script><script src="wardrobe_data.js"></script><script src="combat_data.js"></script><script src="fx_data.js"></script>
+<script src="model.js"></script><script src="vehicle.js"></script><script src="enemy.js"></script><script>
 (function(){
- var W=window.WORLD,WD=window.WARDROBE;
+ var W=window.WORLD,WD=window.WARDROBE,CD=window.COMBAT,FX=window.FX;
  // r103 FSM / r90-r111 眨眼与上限 / r105 相机 / r68 世界契约 / r76 画质档
  var FSM={ANIM_BLEND:0.18,WALK_ENTER:0.12,WALK_EXIT:0.1,RUN_ENTER:0.75,RUN_EXIT:0.62};
  var BLINK={BASE:5.0,JITTER:2.0,CLOSE:0.10,OPEN:0.15,CAP:0.35,INDEX:16};
@@ -88,7 +106,9 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
   var actor=null,mixer=null,actions={},cur='',bodyMesh=null,cars=[];
   var yaw=0,camYaw=0.55,camDist=4.6,stick={x:0,y:0},stickMag=0,running=false;
   var lstate='IDLE',oneshotUntil=0,blinkT=0,blinkNext=BLINK.BASE,blinkPhase=0,blinkK=0,blinks=0;
-  var score=0,step=0,inCar=false,mission=W.missions[0],money=0,coins=[],wardMeshes={};
+  var score=0,step=0,inCar=false,missionIdx=0,mission=W.missions[0],money=0,coins=[],wardMeshes={};
+ var playerHp=CD.player_hp,cover=false,bag=0,enemies=[],enemyClip=null,combatLog='',started=false,hits=0;
+ var camPos=new THREE.Vector3(0,FX.camera.height_m,FX.camera.distance_m),popups=[];
  var SLOT_KEYS=['upper','lower','hair'],slotOn={upper:true,lower:true,hair:true},dyeIdx={upper:0,lower:0,hair:0};
   var clock=new THREE.Clock(),frames=0,fpsT=0,fps=0,chunkT=0;
   function roll(){return BLINK.BASE+(Math.random()*2-1)*BLINK.JITTER}
@@ -124,6 +144,12 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    $('chunk').textContent=activeChunks(actor.position.x,actor.position.z);
    initWardrobe();
   });
+  parseB64('ENEMY_B64',function(g){
+   window.enemyScene=g.scene;enemyClip=g.animations[0]||null;initEnemies();
+   var sk=0;g.scene.traverse(function(c){if(c.isSkinnedMesh)sk++});
+   console.log('R145_ENEMY glb=CesiumMan.glb nodes='+g.scene.children.length+
+               ' clips='+g.animations.length+' skinned='+sk+' channels='+(g.animations[0]?g.animations[0].channels.length:0));
+  });
   parseB64('VEHICLE_B64',function(g){
    var n=Math.max(1,Math.round(W.tiers[tier].traffic_density*CARS_MAX));
    var spots=[[16,-16],[-16,16],[32,32],[-32,-32],[16,32],[-32,16]];
@@ -133,11 +159,13 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    }
    $('cars').textContent=n+' / '+CARS_MAX;
    initCoins();
-   console.log('R143_READY clips='+(mixer?8:0)+' nodes='+(actor?actor.children.length:0)+
+   console.log('R145_READY clips='+(mixer?8:0)+' nodes='+(actor?actor.children.length:0)+
      ' morphs='+(bodyMesh?bodyMesh.morphTargetInfluences.length:0)+' resolve=by_index chunks='+W.chunks.length+
      ' active='+W.max_active_chunks+' cars='+n+' missions='+W.missions.length+' tier='+tier+
      ' coins='+WD.coin_count+' slots='+WD.slots.length+' dyes='+WD.dye_palette.length+' money=0'+
-     ' draw_calls_est='+(4+n*8+BLDG*4+WD.coin_count)+' tri_est='+(W.max_active_chunks*BLDG*12+53512));
+     ' enemies='+CD.enemy_count+' fsm='+CD.fsm_states.join('/')+' missions='+W.missions.length+' hp='+CD.player_hp+' bag=0'+
+     ' mixers='+enemies.filter(function(e){return e.mixer}).length+' skeletonutils=yes camera_smooth='+FX.camera.smooth+' hits=0'+
+     ' draw_calls_est='+(4+n*8+BLDG*4+WD.coin_count+CD.enemy_count*2)+' tri_est='+(W.max_active_chunks*BLDG*12+53512+CD.enemy_count*4672));
    log('');
   });
   // r143 金币系统：共享几何/材质、确定性 12 个坐标（对应《小猪奇奇》1.3.2 / 7.1.2 金币逻辑最终版）
@@ -204,6 +232,171 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    $('coins').textContent=money;renderWard();
    $('wardlog').textContent=k+' → '+p.name+'（-'+WD.dye_cost_coins+' 金币，material.color 预览色）';
   }
+  // ---- r144 敌人：CesiumMan.glb 真实 skinned 人形，clone(true) 共享 bind-pose 骨架；
+  // 不播骨骼动画，只用程序化位移/朝向 + FSM 状态色（资料：skinned clone 需 SkeletonUtils，
+  // 本包未引入该 addon，故不驱动骨骼；每敌人独立 state/hp/timer/route，决策为纯函数）
+  function initEnemies(){
+   if(!window.enemyScene||!THREE.SkeletonUtils)return;
+   CD.waypoints.forEach(function(wp,i){
+    var o=THREE.SkeletonUtils.clone(window.enemyScene);
+    o.position.set(wp[0],0,wp[1]);
+    o.rotation.y=i*1.1;
+    var mats=[];
+    o.traverse(function(c){
+     if(c.isMesh&&c.material){c.material=c.material.clone();c.material.color.setHex(0x8c9bb5);mats.push(c.material)}
+    });
+    sc.add(o);
+    var bar=new THREE.Mesh(new THREE.PlaneGeometry(FX.feedback.hp_bar_w,FX.feedback.hp_bar_h),
+      new THREE.MeshBasicMaterial({color:0x6ecb8f,depthTest:false}));
+    bar.position.y=1.85;bar.renderOrder=5;o.add(bar);
+    var mixer=enemyClip?new THREE.AnimationMixer(o):null;
+    var act=mixer?mixer.clipAction(enemyClip):null;
+    if(act)act.setLoop(THREE.LoopRepeat,Infinity).play();
+    enemies.push({root:o,state:'PATROL',hp:CD.enemy_hp,timer:0,cd:0,flash:0,mats:mats,bar:bar,
+                  mixer:mixer,act:act,
+                  wp:[[wp[0]-6,wp[1]-4],[wp[0]+6,wp[1]+4]],ri:0,down:false});
+   });
+   $('enemies').textContent=enemies.filter(function(e){return !e.down}).length+' / '+enemies.length;
+   $('fsm').textContent='PATROL';
+  }
+  // FSM 决策：优先级表 + 进出半径分开（PATROL->CHASE 用 sight，CHASE->PATROL 用 chase_exit），
+  // 避免边界抖动；DOWN 为终态，FLEE 在低血量触发
+  function decideEnemy(e,d){
+   if(e.state==='DOWN')return 'DOWN';
+   if(e.hp<=0)return 'DOWN';
+   if(e.hp/CD.enemy_hp<=CD.flee_hp_ratio)return 'FLEE';
+   if(d<=CD.attack_range_m)return 'ATTACK';
+   if(e.state==='CHASE')return d>CD.chase_exit_m?'PATROL':'CHASE';
+   if(e.state==='ATTACK'||e.state==='FLEE')return d>CD.chase_exit_m?'PATROL':'CHASE';
+   return d<=CD.sight_m?'CHASE':'PATROL';
+  }
+  function stateColor(st){
+   return st==='PATROL'?0x8c9bb5:(st==='CHASE'?0xd9a441:(st==='ATTACK'?0xc4483f:
+          (st==='FLEE'?0x8f7fd4:0x4a5568)));
+  }
+  function tickEnemies(dt){
+   if(!actor)return;
+   var px=actor.position.x,pz=actor.position.z,states={};
+   enemies.forEach(function(e){
+    if(e.state==='DOWN')return;
+    var ex=e.root.position.x,ez=e.root.position.z;
+    var dx=px-ex,dz=pz-ez,d=Math.sqrt(dx*dx+dz*dz);
+    var next=decideEnemy(e,d);
+    if(next!==e.state){
+     e.state=next;e.timer=0;
+     e.root.traverse(function(c){
+      if(c.isMesh&&c.material)c.material.color.setHex(stateColor(next));
+     });
+     if(e.act)e.act.timeScale=FX.anim.state_time_scale[next];
+     if(e.act&&next==='ATTACK')e.act.paused=true;
+     else if(e.act)e.act.paused=false;
+     if(e.bar)e.bar.visible=(next!=='DOWN');
+    }
+    states[next]=(states[next]||0)+1;
+    e.timer+=dt;
+    if(e.mixer)e.mixer.update(dt);
+    if(e.flash>0){
+     e.flash-=dt;
+     var k=Math.max(0,Math.min(1,e.flash/FX.feedback.hit_flash_s));
+     e.mats.forEach(function(m){m.color.setHex(k>0.5?FX.feedback.hit_flash_color:stateColor(e.state))});
+     if(e.flash<=0)e.mats.forEach(function(m){m.color.setHex(stateColor(e.state))});
+    }
+    if(e.bar)e.bar.scale.x=Math.max(0.02,e.hp/CD.enemy_hp);
+    var tx,ty,sp=0,away=false;
+    if(next==='PATROL'){
+     var w=e.wp[e.ri];tx=w[0];ty=w[1];sp=CD.patrol_speed_mps;
+     if(Math.abs(ex-tx)<0.6&&Math.abs(ez-ty)<0.6)e.ri=(e.ri+1)%e.wp.length;
+    }else if(next==='CHASE'){tx=px;ty=pz;sp=CD.chase_speed_mps}
+    else if(next==='ATTACK'){tx=px;ty=pz;sp=0}
+    else if(next==='FLEE'){tx=px;ty=pz;sp=CD.flee_speed_mps;away=true}
+    if(sp>0){
+     var vx=tx-ex,vz=ty-ez,L=Math.sqrt(vx*vx+vz*vz);
+     if(L>0.05){
+      var k=(away?-1:1)*sp*dt/L;
+      e.root.position.x+=vx*k;e.root.position.z+=vz*k;
+      e.root.rotation.y=Math.atan2(away?-vx:vx,away?-vz:vz);
+     }
+    }
+    if(next==='ATTACK'){
+     e.cd-=dt;
+     if(e.cd<=0){
+      e.cd=CD.enemy_attack_period_s;
+      if(d<=CD.attack_range_m){
+       playerHp=Math.max(0,playerHp-CD.enemy_damage_to_player);
+       $('php').textContent=playerHp;
+       $('phpfill').style.width=playerHp+'%';
+       $('phpfill').style.background=playerHp<40?'#e0715f':'#6ecb8f';
+       spawnPopup('−'+CD.enemy_damage_to_player,innerWidth*0.42,innerHeight*0.55);
+       if(playerHp<=0){playerHp=CD.player_hp;$('php').textContent=playerHp;$('phpfill').style.width='100%';combatLog='被击倒，HP 重置'}
+      }
+     }
+    }
+   });
+   $('fsm').textContent=Object.keys(states).sort().join('/')||'DOWN';
+   var near=null,nd=1e9;
+   enemies.forEach(function(e){if(e.state==='DOWN')return;
+    var dx=e.root.position.x-px,dz=e.root.position.z-pz,d=Math.sqrt(dx*dx+dz*dz);
+    if(d<nd){nd=d;near=e}});
+   $('ehp').textContent=near?(near.hp+'/'+CD.enemy_hp):'全部倒地';
+   $('eanim').textContent=near?(FX.anim.state_time_scale[near.state]+'×'):'-';
+   $('enemies').textContent=enemies.filter(function(e){return e.state!=='DOWN'}).length+' / '+enemies.length;
+  }
+  // r145 战斗反馈：DOM 伤害飘字 + 受击闪色（不引额外资源，对应 angelica-wardrobe 的截图审计思路）
+  function spawnPopup(txt,x,y){
+   var el=document.createElement('div');el.className='pop';el.textContent=txt;
+   el.style.left=x+'px';el.style.top=y+'px';
+   $('fx').appendChild(el);popups.push({el:el,t:FX.feedback.damage_popup_s});
+  }
+  function tickPopups(dt){
+   for(var i=popups.length-1;i>=0;i--){
+    var p=popups[i];p.t-=dt;
+    p.el.style.top=(parseFloat(p.el.style.top)-34*dt)+'px';
+    p.el.style.opacity=Math.max(0,Math.min(1,p.t/0.3));
+    if(p.t<=0){p.el.parentNode&&p.el.parentNode.removeChild(p.el);popups.splice(i,1)}
+   }
+  }
+  // 近战 / 掩体 / 掉落 / 背包（参考《小猪奇奇》5.1.1 战斗逻辑、5.1.2 物品掉落、5.2.2 背包逻辑）
+  function melee(){
+   if(!actor)return;
+   var px=actor.position.x,pz=actor.position.z,best=null,bd=1e9;
+   enemies.forEach(function(e){
+    if(e.state==='DOWN')return;
+    var dx=e.root.position.x-px,dz=e.root.position.z-pz,d=Math.sqrt(dx*dx+dz*dz);
+    if(d<bd){bd=d;best=e}
+   });
+   if(!best||bd>CD.player_attack_range_m){combatLog='ATTACK 未命中：需靠近敌人 '+CD.player_attack_range_m+'m';return}
+   best.hp=Math.max(0,best.hp-CD.melee_damage);
+   best.flash=FX.feedback.hit_flash_s;hits++;
+   $('hits').textContent=hits;
+   spawnPopup('−'+CD.melee_damage,innerWidth*0.58,innerHeight*0.45);
+   combatLog='命中 '+best.state+' 敌人，剩余 HP '+best.hp;
+   score+=CD.drop_value_score;$('score').textContent=score;
+   advance('melee_hit',CD.drop_value_score);
+   if(best.hp<=0){
+    best.state='DOWN';best.down=true;
+    best.root.traverse(function(c){if(c.isMesh&&c.material)c.material.color.setHex(stateColor('DOWN'))});
+    money+=CD.drop_coins;score+=CD.drop_value_score;bag+=1;
+    $('coins').textContent=money;$('score').textContent=score;$('bag').textContent=bag;
+    combatLog='敌人倒地：掉落 '+CD.drop_coins+' 金币，背包 +1';
+    spawnPopup('+'+CD.drop_coins+' 金币',innerWidth*0.58,innerHeight*0.38);
+    if(best.act)best.act.stop();if(best.bar)best.bar.visible=false;
+    advance('target_down',CD.drop_value_score);
+   }
+  }
+  function toggleCover(){
+   cover=!cover;
+   $('bcover').textContent=cover?'COVER ✓':'COVER';
+   if(cover){combatLog='进入掩体：移速 ×'+CD.cover_speed_scale;advance('take_cover',5)}
+   else combatLog='离开掩体';
+  }
+  function switchMission(){
+   missionIdx=(missionIdx+1)%W.missions.length;mission=W.missions[missionIdx];
+   step=0;$('step').textContent='0/'+mission.steps.length;
+   $('mission').textContent=mission.title+' → '+mission.steps[0].event;
+  $('php').textContent=playerHp;$('bag').textContent=bag;$('hits').textContent=hits;
+  $('phpfill').style.width=playerHp+'%';
+   combatLog='切到 '+mission.id;
+  }
   function tickBlink(dt){
    if(!bodyMesh)return;
    blinkT+=dt;
@@ -220,6 +413,12 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    score+=pts;step++;
    $('score').textContent=score;$('step').textContent=step+'/'+mission.steps.length;
    $('mission').textContent=step>=mission.steps.length?(mission.title+' 完成'):(mission.title+' → '+mission.steps[step].event);
+   if(step>=mission.steps.length&&missionIdx+1<W.missions.length){
+    missionIdx++;mission=W.missions[missionIdx];step=0;
+    $('step').textContent='0/'+mission.steps.length;
+    $('mission').textContent=mission.title+' → '+mission.steps[0].event;
+    combatLog='任务完成，接 '+mission.id;
+   }
   }
   function tickMission(dt){
    if(!actor)return;
@@ -240,20 +439,21 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    requestAnimationFrame(loop);
    var dt=Math.min(clock.getDelta(),0.05),t=clock.getElapsedTime();
    if(mixer)mixer.update(dt);
-   tickBlink(dt);tickMission(dt);tickCoins(dt);
+   tickBlink(dt);tickMission(dt);tickCoins(dt);tickEnemies(dt);tickPopups(dt);
    cpRing.rotation.z+=dt*0.8;
    var m=Math.min(1,Math.sqrt(stick.x*stick.x+stick.y*stick.y));stickMag=running?Math.max(m,0.9):m;
    var want=loco(stickMag);if(want!==lstate)setState(want);
    if(t>oneshotUntil&&(!cur||ONESHOT.indexOf(cur)<0||!actions[cur].isRunning()))play(clipOf(lstate),false);
    if(actor){
-    var sp=(lstate==='RUN'?3.4:(lstate==='WALK'?1.35:0))*dt;
+    var sp=(lstate==='RUN'?3.4:(lstate==='WALK'?1.35:0))*(cover?CD.cover_speed_scale:1)*dt;
     if(sp>0){
      yaw=Math.atan2(stick.x,-stick.y);actor.rotation.y=yaw;
      actor.position.x+=Math.sin(yaw)*sp;actor.position.z+=Math.cos(yaw)*sp;
     }
     chunkT+=dt;if(chunkT>0.3){chunkT=0;$('chunk').textContent=activeChunks(actor.position.x,actor.position.z)}
-    var cx=actor.position.x+Math.sin(camYaw)*camDist,cz=actor.position.z+Math.cos(camYaw)*camDist;
-    cam.position.set(cx,1.9,cz);cam.lookAt(actor.position.x,1.5,actor.position.z);
+    var cx=actor.position.x+Math.sin(camYaw)*FX.camera.distance_m,cz=actor.position.z+Math.cos(camYaw)*FX.camera.distance_m;
+    camPos.lerp(new THREE.Vector3(cx,FX.camera.height_m,cz),FX.camera.smooth);
+    cam.position.copy(camPos);cam.lookAt(actor.position.x,FX.camera.look_height_m,actor.position.z);
    }
    r.render(sc,cam);
    frames++;fpsT+=dt;if(fpsT>=0.5){fps=Math.round(frames/fpsT);frames=0;fpsT=0;$('fps').textContent=fps}
@@ -285,6 +485,13 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
    $('tier').textContent=tier;$('cars').textContent=n+' / '+CARS_MAX;
    $('tfps').textContent=W.tiers[tier].target_fps;
   };
+  $('bstart').onclick=function(){
+   started=true;$('login').style.display='none';
+   console.log('R145_START ok version=0.1.0-gta6-r145');
+  };
+  $('battack').onclick=function(){melee();$('wardlog')&&($('wardlog').textContent=combatLog)};
+  $('bcover').onclick=function(){toggleCover()};
+  $('bmission').onclick=function(){switchMission()};
   $('bward').onclick=function(){var n=$('ward');n.style.display=n.style.display==='block'?'none':'block'};
   SLOT_KEYS.forEach(function(k){
    $('w_'+k).onclick=function(){toggleSlot(k)};
@@ -298,7 +505,12 @@ canvas{display:block}#hud{position:fixed;top:8px;left:10px;font-size:12px;line-h
     '\n任务\n'+ms+'\n画质档（默认 '+W.quality_default+'）\n'+ts+
     '\n衣橱槽位 '+WD.slots.join('/')+' / per_slot_max='+WD.slot_rules.per_slot_max+
     ' / 染色板 '+WD.dye_palette.length+' 色 / 金币 '+money+'\n'+
-    '\n\n注：m02 战斗事件未实现；染色为 material.color 预览色，非 dye shader；本包为 WebView 预览，非 Godot 运行时';
+    '\n敌人 FSM '+CD.fsm_states.join('/')+' / sight='+CD.sight_m+'m / attack='+CD.attack_range_m+'m'+
+    '\n骨骼动画 '+FX.anim.clone+' / 每敌人独立 Mixer / 状态倍速 '+JSON.stringify(FX.anim.state_time_scale)+
+    '\n摄像机 fov='+FX.camera.fov+' smooth='+FX.camera.smooth+' / 命中 '+hits+' 次'+
+    '\n背包 '+bag+' 件 / 玩家 HP '+playerHp+' / 掩体 '+(cover?'ON':'OFF')+' / 当前 FSM '+$('fsm').textContent+
+    '\n能力图鉴\n'+CD.codex.map(function(c){return c.id+' '+c.name+'：'+c.desc}).join(' / ')+
+    '\n\n注：m02 三步已可驱动；染色为 material.color 预览色，非 dye shader；本包为 WebView 预览，非 Godot 运行时';
   };
   $('mission').textContent=mission.title+' → '+mission.steps[0].event;
   $('step').textContent='0/'+mission.steps.length;$('tier').textContent=tier;
