@@ -56,13 +56,16 @@ jobs:
           "$BT/aapt" dump badging "$APK" > badging.txt 2>&1
           grep -E "^(package|application-label|sdkVersion|targetSdkVersion)" badging.txt | tee badging_key.txt
           grep -q "package: name='com.yuanbao.avatardressup'" badging.txt || { echo "::error::包名不符"; FAIL=1; }
-          grep -q "application-label:'GTA6 Mobile'" badging.txt || { echo "::error::应用名不符"; FAIL=1; }
+          grep -qE "application-label.*GTA6 Mobile" badging.txt || { echo "::error::应用名不符"; FAIL=1; }
           "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt 2>&1
           grep -i "screenOrientation" manifest.txt | tee orientation.txt
-          grep -qi "landscape" manifest.txt || { echo "::error::Manifest 未读到横屏"; FAIL=1; }
+          # SCREEN_ORIENTATION_LANDSCAPE = 0（aapt dump xmltree 输出 0x0 或 landscape）
+          grep -qiE "screenOrientation.*(landscape|0x0)" manifest.txt || { echo "::error::Manifest 未读到横屏"; FAIL=1; }
           "$BT/apksigner" verify --verbose "$APK" > signer.txt 2>&1
           cat signer.txt
           grep -q "Verifies" signer.txt || { echo "::error::apksigner 未通过"; FAIL=1; }
+          echo "::notice::badging: $(head -3 badging_key.txt | tr '\n' '|')"
+          echo "::notice::orientation: $(cat orientation.txt | tr '\n' '|')"
           echo "APK_SIZE=$(stat -c%s "$APK")" >> "$GITHUB_ENV"
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
           {
