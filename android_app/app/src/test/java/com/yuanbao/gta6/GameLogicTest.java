@@ -58,6 +58,7 @@ public class GameLogicTest {
     @Test public void htmlContracts() {
         for (String k : new String[]{"SkeletonUtils", "R145_READY", "decideEnemy", "flee_speed", "playerHp"})
             assertTrue("缺少 " + k, html.contains(k));
-        assertFalse("r144 残留自检标记", html.contains("R144_START"));
+        assertTrue("r145 启动自检标记缺失", html.contains("R145_START"));
+        assertFalse("仍引用 r144 旧启动标记", html.contains("R144_START"));
     }
 }
